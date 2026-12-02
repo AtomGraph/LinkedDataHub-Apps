@@ -1,6 +1,6 @@
 # LinkedDataHub dataspaces
 
-System, demo, and user-submitted dataspaces built on LinkedDataHub. Completely data-driven, no code involved (besides the shell scripts).
+System, demo, and user-submitted dataspaces built on LinkedDataHub. Completely data-driven, no code involved (besides the shell scripts) — except [Papers](#papers), whose content a Python harvester brings in from arXiv.
 
 ## Prerequisites
 
@@ -133,6 +133,34 @@ their demo folders.
 </dl>
 
 __You need to request append/write access to be able to create/edit the data.__
+
+### Papers
+
+**Research papers harvested from arXiv: metadata for every paper, the full text where its license allows republishing it.**
+
+<dl>
+    <dt>Source</dt>
+    <dd><a href="papers/">papers/</a></dd>
+    <dt>Live instance</dt>
+    <dd><a href="https://papers.linkeddatahub.com/" target="_blank">https://papers.linkeddatahub.com/</a></dd>
+    <dt>Features</dt>
+    <dd>Content harvested on schedule from <a href="https://info.arxiv.org/help/oa/index.html" target="_blank">arXiv's OAI-PMH endpoint</a> by <a href="papers/harvest/">a Python harvester</a> on <a href="https://pypi.org/project/web-algebra/" target="_blank">Web-Algebra</a></dd>
+    <dd>Each paper's sections as XHTML blocks, its figures as uploads, its metadata as an object block</dd>
+    <dd>Full text only under CC BY, CC BY-SA or CC0, with the attribution they require</dd>
+    <dt>Lines of code</dt>
+    <dd>604 lines of Python, the harvester</dd>
+    <dd>173 lines of XSLT, turning arXiv's HTML into plain XHTML</dd>
+    <dd>23 lines of installation and harvest shell script</dd>
+</dl>
+
+```shell
+cd papers
+make install                                                  # public ACL and the arxiv/ container
+export LDH_BASE=https://papers.localhost/ LDH_CERT_FILE=../../LinkedDataHub/ssl/owner/keystore.p12 LDH_CERT_PASSWORD=…
+make harvest ARGS='--set cs:cs:DB --keywords "RDF, SPARQL, knowledge graph"'
+```
+
+The harvester needs [uv](https://docs.astral.sh/uv/), which installs its dependencies on first run. A paper already in the container is skipped, so a scheduled harvest converges.
 
 ## Packages
 

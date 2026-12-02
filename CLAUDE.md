@@ -10,6 +10,7 @@ LinkedDataHub-Apps holds dataspaces built on LinkedDataHub. Every dataspace is a
 - `demo/northwind-traders/` — Northwind Traders as a knowledge graph: faceted search, parallax navigation, CSV import, a 969-line namespace ontology with constructors, constraints and views
 - `demo/copenhagen/` — Copenhagen open data on a map, imported from CSV
 - `demo/unesco-thesaurus/` — the UNESCO Thesaurus as a SKOS editor; its model and stylesheet come from the taxonomy editor package
+- `papers/` — research papers harvested from arXiv: `install.sh` makes the dataspace public and creates `arxiv/`, `harvest.sh` runs the Python harvester in `harvest/` (a uv project, the repository's only non-shell code: OAI-PMH feed, license-aware push, `arxiv-to-xhtml.xsl` for the sections). Formerly AtomGraph/LinkedDataHub-Bots
 - `packages/` — the package registry published at https://packages.linkeddatahub.com/; one package so far, `editor/taxonomy`
 - `lib/` — the shared installer: `install.mk` (the interactive `make install`) and `ldh-app.sh` (functions every `install.sh` sources)
 - `screencast/` — the Playwright rig that produces the docs' screenshots and clips, and the Northwind screencast tracks
