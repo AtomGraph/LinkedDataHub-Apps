@@ -7,7 +7,7 @@
 #     LDH_BASE=https://papers.linkeddatahub.com/ LDH_CERT_FILE=…/owner/keystore.p12 LDH_CERT_PASSWORD=… \
 #     AGENT_CERT_PASSWORD=… ./create-agent.sh harvester.p12
 #
-# AGENT_CERT_PASSWORD becomes the new keystore's password; the keystore is written to the path given, which
+# AGENT_CERT_PASSWORD becomes the new keystore's password (asked for when unset); the keystore is written to the path given, which
 # must not exist. Then copy it to the server and point harvest-on-server.sh's LDH_CERT_FILE at it. Revoking the
 # agent is deleting its documents (or just the authorization) in the admin app.
 #
@@ -20,8 +20,14 @@ source "$app_dir/../lib/ldh-app.sh"
 ldh_app_require_env
 
 keystore="${1:?usage: $0 <keystore.p12 to create>}"
+if [ -z "${AGENT_CERT_PASSWORD:-}" ] && [ -t 0 ]; then   # asked for, as make asks for the owner's
+    read -r -s -p "New keystore's password: " AGENT_CERT_PASSWORD; echo
+    read -r -s -p "Repeat it: " repeated; echo
+    [ "$AGENT_CERT_PASSWORD" = "$repeated" ] || { echo "The passwords differ" >&2; exit 1; }
+fi
 : "${AGENT_CERT_PASSWORD:?Password of the new keystore}"
 export AGENT_CERT_PASSWORD
+mkdir -p "$(dirname "$keystore")"
 name="${AGENT_NAME:-Papers harvester}"
 [ ! -e "$keystore" ] || { echo "$keystore exists - not overwriting it" >&2; exit 1; }
 command -v keytool >/dev/null || { echo "keytool not found on PATH (it comes with the JDK)" >&2; exit 1; }
