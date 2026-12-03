@@ -150,7 +150,7 @@ __You need to request append/write access to be able to create/edit the data.__
     <dt>Lines of code</dt>
     <dd>604 lines of Python, the harvester</dd>
     <dd>173 lines of XSLT, turning arXiv's HTML into plain XHTML</dd>
-    <dd>23 lines of installation and harvest shell script</dd>
+    <dd>146 lines of installation, harvest and scheduling shell script</dd>
 </dl>
 
 ```shell
@@ -161,6 +161,16 @@ make harvest ARGS='--set cs:cs:DB --keywords "RDF, SPARQL, knowledge graph"'
 ```
 
 The harvester needs [uv](https://docs.astral.sh/uv/), which installs its dependencies on first run. A paper already in the container is skipped, so a scheduled harvest converges.
+
+#### Scheduled harvest
+
+A scheduled harvest runs on the server, as its own agent rather than the owner:
+
+1. `create-agent.sh harvester.p12`, run as the owner like `install.sh`, with `AGENT_CERT_PASSWORD` set: a new WebID keystore, the agent and its public key in the admin app, its WebID made public (as LinkedDataHub verifies it by dereferencing it), and an authorization to read, append and write `arxiv/`, nothing else.
+2. On the server, a dedicated clone of this repository, the keystore, and `/etc/papers-harvest.env` (mode 600) with `LDH_BASE`, `LDH_CERT_FILE`, `LDH_CERT_PASSWORD` and `HARVEST_ARGS`.
+3. `sudo papers/install-harvest-timer.sh` from that clone: a daily systemd timer running `harvest-on-server.sh`, which moves the clone to `origin/master`, builds the harvester's image (`harvest/Dockerfile`) and runs it read-only. The server needs Docker, nothing else.
+
+`HARVEST_CONF=… HARVEST_UPDATE=0 papers/harvest-on-server.sh --max-results 2` runs one by hand, e.g. for a trial.
 
 ## Packages
 
