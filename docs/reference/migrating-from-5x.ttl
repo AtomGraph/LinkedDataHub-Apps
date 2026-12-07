@@ -131,7 +131,7 @@
             now ranges over <code>foaf:Document</code>.</p>
         <p><code>lapp:frontendProxy</code> is removed with no replacement under the new prefix, having been read by nothing. The frontend (Varnish) proxy used for
             cache-invalidation requests comes from the <code>ldhc:frontendProxy</code> servlet parameter, set from <samp>FRONTEND_PROXY</samp> by
-            <samp>platform/entrypoint.sh</samp>. <code>lds:backendProxy</code> stays, since a proxied <code>lds:Dataset</code> is read through it.</p>
+            <samp>platform/entrypoint.sh</samp>. <code>lds:backendProxy</code> went with <code>lds:Dataset</code> in LinkedDataHub 6.7, which declares an <a href="../dataspace/#mounts"><code>lds:Mount</code></a> (<code>lds:mountPoint</code>, <code>lds:target</code>) in its place.</p>
     </div>
     <div>
         <h2 id="deployment">Deployment</h2>

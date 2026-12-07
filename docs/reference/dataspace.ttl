@@ -71,10 +71,18 @@
         <div>
             <h3 id="context">Dataspace context</h3>
             <p>Every dataspace serves the public description of all the instance's dataspaces at <samp>/context</samp>, e.g. <samp>https://localhost:4443/context</samp>.
-                It lists each dataspace's type, title, description, origin, ontology and stylesheet, and the <code>lds:admin</code> base URI of each end-user
-                dataspace. It is readable by anyone, and it never contains the service endpoints or credentials of the configuration. The client-side stylesheet
+                It lists each dataspace's type, title, description, origin, ontology and stylesheet, whether it is public (<code>lds:public</code>), the <code>lds:admin</code>
+                base URI of each end-user dataspace, and <code>lds:assistant true</code> when the instance runs the <a href="../assistant/">assistant</a>. It is readable by
+                anyone, and it never contains the service endpoints or credentials of the configuration. The client-side stylesheet
                 preloads it, and stylesheets read it through the <code>lds:context()</code> function.</p>
             <pre>curl -k -H "Accept: text/turtle" https://localhost:4443/context</pre>
+            <p>The context also answers SPARQL queries over itself, with the <code>query</code> parameter of a <code>GET</code> or as a <code>POST</code>, so a
+                <a href="../data-model/views/">view</a> can list the instance's dataspaces. It is read-only: an update is answered <samp>405 Method Not Allowed</samp>.</p>
+            <pre>curl -k -G https://localhost:4443/context \\
+  -H "Accept: application/sparql-results+json" \\
+  --data-urlencode 'query=PREFIX lds: &lt;https://w3id.org/atomgraph/linkeddatahub/dataspaces#&gt; SELECT ?dataspace ?origin WHERE { ?dataspace lds:origin ?origin ; lds:public true }'</pre>
+            <p>An instance set up before LinkedDataHub 6.6 needs <code>acl:Append</code> added beside <code>acl:Read</code> on the public context authorization
+                (<samp>acl/authorizations/public-context/</samp>) of its root administration dataspace, since a view sends its query as a <code>POST</code>; a new instance is seeded with it.</p>
         </div>
         <div>
             <h3 id="configuring-dataspaces">Configuring dataspaces</h3>
@@ -128,7 +136,8 @@
             <div class="ac-alert-body">
                 <p class="ac-alert-text">The end-user and administration services need no federation between them: the platform queries each service on its own, and the
                 stores' outbound <code>SERVICE</code> requests go through the <a href="../configuration/#egress"><samp>egress</samp></a> proxy, which refuses internal destinations —
-                so a query on one dataset cannot reach another.</p>
+                so a query on one dataset cannot read another directly. A query reaches another dataspace through that dataspace's own
+                <a href="../http-api/sparql/#federation">SPARQL endpoint</a>, where its access control decides.</p>
             </div>
         </div>
         <div>
@@ -178,9 +187,9 @@
             </table>
             <p>You can use either HTTP Basic authentication (username/password) or Bearer token authentication (auth token), but not both for the same service.</p>
             <p>Each dataspace has its own end-user and admin service, pointing at its own datasets in the single <a href="../configuration/#fuseki"><samp>fuseki</samp></a> server. A dataset is named after the dataspace origin with the deployment host dropped and the role appended, so the Northwind Traders end-user service reads <samp>northwind-traders.demo.end-user</samp>:</p>
-            <pre>&lt;urn:northwind-traders:services/end-user&gt;
+            <pre>&lt;urn:linkeddatahub:services/northwind-traders/end-user&gt;
 {
-    &lt;urn:northwind-traders:services/end-user&gt; a sd:Service ;
+    &lt;urn:linkeddatahub:services/northwind-traders/end-user&gt; a sd:Service ;
         dct:title "Northwind Traders service" ;
         sd:supportedLanguage sd:SPARQL11Query, sd:SPARQL11Update ;
         sd:endpoint &lt;http://fuseki:3030/northwind-traders.demo.end-user/&gt; ;
@@ -194,6 +203,38 @@
                 <div class="ac-alert-body">
                     <p class="ac-alert-text">LinkedDataHub has extension points for vendor-specific SPARQL services, which can be used to implement proprietary authentication schemes, for example.</p>
                 </div>
+            </div>
+        </div>
+    </div>
+    <div>
+        <h2 id="mounts">Mounts</h2>
+        <p>A <dfn>mount</dfn> maps part of the instance's URI space onto part of another server's, as a volume is mounted into a filesystem. It publishes something on an
+            internal network, such as a triplestore's query endpoint or a file server, under a URI of a dataspace and behind that dataspace's
+            <a href="../administration/acl/">access control</a>. A mount is declared in <samp>config/system.trig</samp> with its mount point and its target:</p>
+        <pre>&lt;urn:linkeddatahub:mounts/store&gt;
+{
+    &lt;urn:linkeddatahub:mounts/store&gt; a lds:Mount ;
+        lds:mountPoint &lt;https://localhost:4443/store/&gt; ;
+        lds:target &lt;http://fuseki:3030/&gt; .
+}</pre>
+        <ul>
+            <li>A mount point ending in <samp>/</samp> maps its subtree: the mount point followed by the rest of a path maps to the target followed by the same rest. Any other mount
+                point maps exactly its own URI. The query string passes through, and where several mount points match the longest one wins.</li>
+            <li>A mounted request is authenticated and authorized like any other, by its method against its own URI. An
+                <a href="../administration/acl/#authorizations">authorization</a> grants access to the mount point, or to each URI beneath a subtree mount point.</li>
+            <li>The request is then forwarded to the target with its headers and body, without its credentials, and the target is reached directly. The target's status, headers
+                and entity tag come back, and its body is streamed as it arrives, with no response length limit.</li>
+            <li>A document is never created under a mount point: such a write is answered <samp>409 Conflict</samp>.</li>
+            <li>A mounted URI is accepted as a <code>SERVICE</code> target in a <a href="../http-api/sparql/#federation">query</a> and called on the asking agent's behalf, so the
+                mount's access rule decides.</li>
+        </ul>
+        <p>Unlike the <a href="../http-api/linked-data-proxy/">Linked Data proxy</a>, which fetches a URL the reader names and converts what it returns, a mount forwards to a
+            target the administrator declared, and returns its answer untouched.</p>
+        <div class="ac-alert va-informative" role="status">
+            <span class="ac-alert-ic"><span aria-hidden="true" class="msi outline">info</span></span>
+            <div class="ac-alert-body">
+                <p class="ac-alert-text">Mounts replace the <code>lds:Dataset</code> declarations of releases before 6.7 (<code>lds:prefix</code>, <code>lds:backendProxy</code>), which were
+                    served ahead of access control. A configuration that declares one declares an <code>lds:Mount</code> instead and grants access to its mount point.</p>
             </div>
         </div>
     </div>

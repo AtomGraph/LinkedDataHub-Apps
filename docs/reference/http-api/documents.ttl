@@ -21,7 +21,7 @@
     </div>
     <div>
         <h2 id="methods">Methods</h2>
-        <p>The API also supports the <code>PATCH</code> HTTP method which is <a href="https://www.w3.org/TR/sparql11-http-rdf-update/#http-patch">optional in GSP</a>. It accepts graph-scoped SPARQL updates that will modify the requested document. Only a single <code>DELETE</code>/<code>INSERT</code> … <code>WHERE</code> or <code>DELETE WHERE</code> operation is supported; <code>GRAPH</code>, <code>WITH</code>, <code>USING</code> and <code>USING NAMED</code> are not allowed (see <a href="#patch-example">graph-scoped updates</a>).</p>
+        <p>The API also supports the <code>PATCH</code> HTTP method which is <a href="https://www.w3.org/TR/sparql11-http-rdf-update/#http-patch">optional in GSP</a>. It accepts graph-scoped SPARQL updates that will modify the requested document: one or more <code>DELETE</code>/<code>INSERT</code> … <code>WHERE</code>, <code>DELETE WHERE</code>, <code>INSERT DATA</code> and <code>DELETE DATA</code> operations, applied together. <code>GRAPH</code>, <code>WITH</code>, <code>USING</code> and <code>USING NAMED</code> are not allowed (see <a href="#patch-example">graph-scoped updates</a>).</p>
         <p>A <code>multipart/form-data</code> body uploads files: a <code>POST</code> appends their descriptions to the document and a <code>PUT</code> replaces the document with them, as the same writes with an RDF body do. The upload limit applies to such a body instead of the request body limit (see <a href="../../configuration/#http">configuration</a>).</p>
         <p>Trailing slashes in document URIs are enforced using <code>308 Permanent Redirect</code> responses.</p>
         <table>
@@ -91,7 +91,7 @@
                 </tr>
                 <tr>
                     <td><code>409 Conflict</code></td>
-                    <td>The parent of a document being created does not exist</td>
+                    <td>The parent of a document being created does not exist, or the URI lies under a <a href="../../dataspace/#mounts">mount point</a></td>
                 </tr>
                 <tr>
                     <td><code>413 Payload Too Large</code></td>
@@ -134,7 +134,7 @@
                     <td rowspan="5">Modifies a document using SPARQL Update</td>
                     <td rowspan="5"><code>204 No Content</code></td>
                     <td rowspan="5"><code>422 Unprocessable Entity</code></td>
-                    <td>SPARQL update has an operation other than <code>DELETE</code>/<code>INSERT</code> … <code>WHERE</code>, <code>DELETE WHERE</code>, <code>INSERT DATA</code> and <code>DELETE DATA</code>, uses <code>GRAPH</code>, <code>WITH</code>, <code>USING</code> or <code>USING NAMED</code>, or removes an <code>rdf:type</code></td>
+                    <td>SPARQL update has an operation other than <code>DELETE</code>/<code>INSERT</code> … <code>WHERE</code>, <code>DELETE WHERE</code>, <code>INSERT DATA</code> and <code>DELETE DATA</code>, or uses <code>GRAPH</code>, <code>WITH</code>, <code>USING</code> or <code>USING NAMED</code></td>
                 </tr>
                 <tr>
                     <td>Update types the document with a class other than <code>def:Root</code>, <code>dh:Container</code> and <code>dh:Item</code>, or leaves it without one of them</td>
@@ -150,7 +150,7 @@
                 </tr>
             </tbody>
         </table>
-        <p>Any method may additionally answer <code>403 Forbidden</code> — see <a href="../#acl">Access control</a>. Any method that writes may answer <code>428 Precondition Required</code> when the request carries no precondition, or <code>412 Precondition Failed</code> when the one it carries is out of date — see <a href="#preconditions">Conditional writes</a>.</p>
+        <p>Any method may additionally answer <code>403 Forbidden</code> — see <a href="../#acl">Access control</a>, which also covers a browser's write from another origin. A <code>422</code> response <a href="../#errors">describes its reason in RDF</a>. Any method that writes may answer <code>428 Precondition Required</code> when the request carries no precondition, or <code>412 Precondition Failed</code> when the one it carries is out of date — see <a href="#preconditions">Conditional writes</a>.</p>
         <p>A <code>POST</code> or <code>PATCH</code> answers with the <code>ETag</code> of the document it leaves, so the next write can quote it. A <code>PUT</code> answers with no <code>ETag</code> or <code>Last-Modified</code>: the document it stores is not the payload — the server adds its metadata and skolemizes blank nodes — and <a href="https://www.rfc-editor.org/rfc/rfc9110#section-9.3.4" target="_blank">RFC 9110</a> allows a <code>PUT</code> response a validator only for a representation saved unchanged. A client that writes again after a <code>PUT</code> reads the tag with <code>HEAD</code>.</p>
         <p id="malformed-iris">An IRI the <a href="https://www.rfc-editor.org/rfc/rfc3987" target="_blank">IRI syntax</a> does not allow — such as <code>&lt;http://[::1&gt;</code> or one with a space in it — is refused with <samp>422 Unprocessable Entity</samp>, whether it comes in an RDF body, an RDF/POST form or a SPARQL update. The response names each value as an <code>ldh:URISyntaxViolation</code>, with the value as typed in <code>ldh:violationValue</code>; an RDF body names the first one only, as its parser stops there. A Turtle or N-Triples body with a space or <code>&lt;</code> in an IRI is answered <samp>400 Bad Request</samp> instead, as its tokenizer does not report the value.</p>
     </div>
@@ -162,7 +162,7 @@
             a <code>PATCH</code> cannot change them, and no write may state the containment of another resource. <a href="../../administration/acl/#authorizations"><code>acl:default</code></a>
             grants rely on it.</p>
         <p>A document is typed with the hierarchy classes only — <code>def:Root</code>, <code>dh:Container</code> or <code>dh:Item</code> — and a write that gives it any other type is refused with <code>422 Unprocessable Entity</code>, as is a <code>PUT</code> of the root or a
-            <code>PATCH</code> that leaves the document with none of them. Other classes belong on the resources the document describes, such as its <code>foaf:primaryTopic</code>.</p>
+            <code>PATCH</code> that leaves the document with none of them. Other classes belong on the resources the document describes, such as its <code>foaf:primaryTopic</code>, and a <code>PATCH</code> may add a type to such a resource or remove its last one.</p>
         <p>LinkedDataHub will also manage additional document metadata, such as its owner and creation/modification timestamps.</p>
         <p>For example, this HTTP request creating the Northwind regions container (Turtle syntax):</p>
         <pre>PUT /regions/ HTTP/1.1

@@ -34,13 +34,53 @@
   -H "Accept: application/sparql-results+json" \\
   --data-urlencode 'query=PREFIX schema: &lt;https://schema.org/&gt; SELECT ?name WHERE { ?product a schema:Product ; schema:name ?name }' \\
   --data-urlencode 'default-graph-uri=https://localhost:4443/products/1/'</pre>
+        <p>An error of the triplestore, such as a query timeout, is answered <code>502 Bad Gateway</code>, or <code>504 Gateway Timeout</code> when the store did not answer in time.</p>
+    </div>
+    <div>
+        <h2 id="access-control">Access control</h2>
+        <p>A query reads only the documents the agent may read. Every document is a named graph, and the platform rewrites the query before the triplestore runs it, so that each
+            graph it reads is checked as a <code>GET</code> of that document would be: by the same <a href="../../administration/acl/#authorizations">authorizations</a>, for the same agent.
+            The store then answers as if it held those graphs alone, which also keeps apart dataspaces that share one store.</p>
+        <ul>
+            <li><code>GRAPH ?g { … }</code> and <code>GRAPH &lt;document&gt; { … }</code> match in the graphs the agent may read, and <code>GRAPH ?g {}</code> lists only their names.</li>
+            <li>The default graph holds no documents, so a pattern outside <code>GRAPH</code> has no solutions, unless the request builds the default graph from readable documents with
+                <code>default-graph-uri</code> or <code>FROM</code>, as the example above does.</li>
+            <li>The union graph cannot be checked graph by graph: <code>GRAPH &lt;urn:x-arq:UnionGraph&gt;</code> is answered <code>400 Bad Request</code>, as is any query that cannot be rewritten.</li>
+        </ul>
+        <p>Write queries so that each pattern sits in a <code>GRAPH</code> block, as the queries of <a href="../../data-model/views/">views</a> and <a href="../../data-model/resources/#charts">charts</a> do.</p>
+    </div>
+    <div>
+        <h2 id="federation">Federation</h2>
+        <p>A query federates with <code>SERVICE</code>. The triplestore makes the call, through the <a href="../../configuration/#egress"><samp>egress</samp></a> proxy, and the platform decides
+            the targets before the query runs:</p>
+        <ul>
+            <li>A public endpoint, such as Wikidata's, is called anonymously.</li>
+            <li>Another dataspace, of this instance or of another LinkedDataHub, is named by its SPARQL endpoint (<samp>&lt;base&gt;sparql</samp>) and called on behalf of the agent that asked: the
+                target's own access control decides what the query reads there, as it does for a direct request. This is what
+                <a href="../../configuration/#linked-data"><samp>SERVICE_DELEGATION</samp></a> turns on, and it needs LinkedDataHub's <a href="../../configuration/#fuseki">triplestore image</a>.</li>
+            <li>A <a href="../../dataspace/#mounts">mounted</a> URI is called on the agent's behalf too, and the mount's access rule decides.</li>
+            <li>An internal address, such as a dataset of the store or anything on loopback, is answered <code>400 Bad Request</code>, <code>SILENT</code> or not, and so is a
+                <code>SERVICE</code> whose target is a variable, which cannot be decided before the query runs.</li>
+        </ul>
+        <p>Listing the Northwind categories from another dataspace of the same instance:</p>
+        <pre>PREFIX schema: &lt;https://schema.org/&gt;
+
+SELECT ?category ?name
+WHERE {
+    SERVICE &lt;https://northwind-traders.demo.localhost:4443/sparql&gt; {
+        GRAPH ?doc {
+            ?category a schema:ProductGroup ;
+                schema:name ?name
+        }
+    }
+}</pre>
     </div>
     <div>
         <h2 id="caching">Caching</h2>
         <p>An anonymous query — one sent without a WebID certificate or an authenticated session — is cached by the front Varnish on its body as well as its URL, whether it arrives as
             <code>GET</code> or as the protocol's <code>POST</code> forms, so the views of a public dataspace reach the platform once per query rather than once per visitor.
-            A result is kept for an hour at most, and any write through the platform drops every cached result. Authenticated queries are not cached, since their results
-            depend on the agent's access.</p>
+            A result is kept for an hour at most, and any write through the platform drops every cached result, as does a change of an authorization, which can change what an
+            anonymous query may read. Authenticated queries are not cached, since their results depend on the agent's access.</p>
     </div>
 </div>"""^^rdf:XMLLiteral ;
         rdfs:seeAlso <https://www.w3.org/TR/sparql11-protocol/> .

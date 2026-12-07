@@ -27,7 +27,11 @@
         <pre>/plugin marketplace add AtomGraph/LinkedDataHub
 /plugin install ldh@linkeddatahub</pre>
         <p>The skills drive the <samp>ldh</samp> CLI, so they need a LinkedDataHub instance, the owner's WebID certificate and the CLI on the <samp>PATH</samp>
-            (see <a href="../../reference/command-line-interface/#install">installing the CLI</a>). Claude loads a skill by itself when a request matches what it
+            (see <a href="../../reference/command-line-interface/#install">installing the CLI</a>). When the plugin is enabled it asks for three settings, which it hands to
+            <samp>ldh</samp> as <samp>LDH_BASE</samp>, <samp>LDH_CERT_FILE</samp> and <samp>LDH_CERT_PASSWORD</samp>: the end-user base URL of the dataspace to work on, the path of the
+            owner's WebID certificate (<samp>ssl/owner/keystore.p12</samp> or <samp>ssl/owner/cert.pem</samp>), and the certificate's password, which is kept as a sensitive setting.
+            They can be changed later under <samp>/plugin</samp>. Provisioning a new dataspace needs none of them.</p>
+        <p>Claude loads a skill by itself when a request matches what it
             covers. To call one explicitly, type <samp>/ldh:</samp> followed by its name.</p>
         <table>
             <caption class="ac-vh">Skills of the ldh plugin</caption>

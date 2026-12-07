@@ -400,12 +400,28 @@ ldh add file \\
         <p><samp>add file</samp> prints the content-addressed URI of the upload (<samp>{base}uploads/{sha1}</samp>) rather than the document URI — the
             <a href="../../tutorial/data/">Data</a> stage of the tutorial feeds exactly that URI into a CSV import.</p>
         <p>It appends the file's description to the document (a multipart <code>POST</code>); with <code>--replace</code> it replaces the document's description with it instead (a multipart <code>PUT</code>).</p>
+        <p><samp>ldh add generic-service</samp> takes <code>--not-dereferenceable</code> for a SPARQL service whose results name resources that have no documents of their own. It states <code>ldh:dereferenceable false</code> on the service, and views and query blocks over it then <a href="../data-model/resources/#services">link each resource to its description on the service</a>.</p>
         <p>See also the <a href="../../user-guide/import-data/">data import user guides</a>.</p>
         <h3 id="request-bodies">Request bodies</h3>
         <p><samp>ldh put</samp> and <samp>ldh post</samp> read RDF from an optional <samp>FILE</samp> argument, recognizing the syntax from its extension (<samp>ldh put "$LDH_BASE" root.ttl</samp>), or from standard input, where <code>-t</code>/<code>--content-type</code> is required since a stream carries no name. Either way relative URIs resolve against the target URI. <samp>ldh patch</samp> reads a SPARQL 1.1 update from standard input, validates it and sends it verbatim.</p>
         <h3 id="create-only">Creating, not replacing</h3>
         <p><samp>ldh create container</samp> and <samp>ldh create item</samp> only create: the <code>PUT</code> carries <code>If-None-Match: *</code>, so a document already at the URI is refused <samp>412 Precondition Failed</samp> and left as it is, and the command exits <samp>1</samp> with nothing on standard output. <code>--if-absent</code> accepts that document instead, as <samp>mkdir -p</samp> does a directory: the command exits <samp>0</samp> and prints its URL, so a setup script can run again. To replace a document, <samp>ldh put</samp> it.</p>
         <pre>container=$(ldh create container --parent "$LDH_BASE" --title "Categories" --slug categories --if-absent)</pre>
+        <p><samp>ldh admin create group</samp>, <samp>ldh admin create authorization</samp> and <samp>ldh admin create ontology</samp> only create too, and take <code>--if-absent</code> the same way. <samp>ldh put --create-only</samp> creates a whole document from RDF under the same terms.</p>
+        <p><samp>ldh post</samp> appends to a document that exists and never creates one (<samp>404 Not Found</samp>). <samp>ldh delete</samp> of a document that is already gone succeeds, saying so on standard error, so a script that runs again converges.</p>
+        <h3 id="conditional-writes">Writing against a known state</h3>
+        <p>Every write is made against a state of the document, as the HTTP API's <a href="../http-api/documents/#preconditions">conditional writes</a> require. By default it is the current one: the command reads the document's entity tag with a <code>HEAD</code> just before writing and sends it as <code>If-Match</code>, so another write landing in between is refused <samp>412 Precondition Failed</samp> and nothing is overwritten.</p>
+        <p><samp>ldh put</samp>, <samp>ldh post</samp>, <samp>ldh patch</samp> and <samp>ldh delete</samp> take <code>--if-match ETAG</code> to name a state read earlier instead, such as the tag <samp>ldh get --head</samp> printed when the document was reviewed: a change made since then fails the write. The tag names a representation, so read it with the media type the write accepts.</p>
+        <pre>ldh get --head --accept text/turtle "${LDH_BASE}products/1/"   # prints the ETag among the headers
+ldh patch --if-match '"1e635b4-turtle"' "${LDH_BASE}products/1/" &lt; rename.ru</pre>
+        <p>A command that derives its write from the document sends one update, which the server evaluates against the document as it is then. <samp>ldh add xhtml-block</samp> and <samp>ldh add object-block</samp> are one <code>PATCH</code> that appends the block at the next free position, so two blocks added at once never take the same one. <samp>ldh import csv</samp> and <samp>ldh import rdf</samp> upload the file, then write the query and the import together.</p>
+        <h3 id="naming-resources">Naming an added resource</h3>
+        <p>The <samp>add</samp> commands name the resource they add with <code>--uri</code>, a reference resolved against the document (<samp>'#rows'</samp>, or an absolute URI), or with <code>--fragment</code>, a name within the document (<samp>rows</samp> is <samp>#rows</samp>), but not both. With neither, the resource is a blank node.</p>
+        <pre>ldh add select \\
+  --fragment products-by-sales \\
+  --title "Products by sales" \\
+  --query-file products-by-sales.rq \\
+  "${LDH_BASE}products/"</pre>
         <h3 id="primary-topic">What a document is about</h3>
         <p><samp>ldh create item</samp> and <samp>ldh create container</samp> take <code>--primary-topic</code>, the resource the document is about, resolved against the created document's URI: <samp>'#this'</samp> names a fragment of the document itself, an absolute URI a resource described somewhere else. It writes the <code>foaf:primaryTopic</code> link only — the topic's own type and properties are the <a href="../administration/ontologies/#constructors">constructor</a>'s business, and a vocabulary may refuse a topic without them.</p>
         <pre>ldh create item \\

@@ -50,8 +50,18 @@
                     <td>No</td>
                     <td>Either HTTP Basic authentication or Bearer token authentication (or both). See <a href="#authentication">authentication</a> below for configuration details.</td>
                 </tr>
+                <tr>
+                    <td>Text index</td>
+                    <td>No</td>
+                    <td>A service that declares <code>sd:propertyFeature &lt;http://jena.apache.org/text#query&gt;</code> is searched through its <a href="../configuration/#search-index">text index</a>, as the default Fuseki dataset is. Without the declaration the search box runs a regular expression over the labels, which any SPARQL 1.1 store answers.</td>
+                </tr>
             </tbody>
         </table>
+        <p>Two features of the default stack come from LinkedDataHub's own Fuseki image (<samp>atomgraph/linkeddatahub-fuseki</samp>) and are absent on any other triplestore, a stock Fuseki included:</p>
+        <ul>
+            <li><a href="../http-api/sparql/#federation">Delegated <code>SERVICE</code> calls</a>, made on the asking agent's behalf. Set <a href="../configuration/#linked-data"><samp>SERVICE_DELEGATION=false</samp></a> on the <samp>linkeddatahub</samp> service, or the platform's marker is passed on to the <code>SERVICE</code> target as it is. Federation then stays anonymous.</li>
+            <li>The recount of <a href="../http-api/system-endpoints/#void">class statistics</a> before the store opens, which the <a href="../configuration/#class-stats"><samp>class-stats</samp></a> service runs on Fuseki's TDB2 files. The platform still keeps the counts current as documents are written through it.</li>
+        </ul>
     </div>
     <div>
         <h2 id="service-configuration">Service configuration</h2>
