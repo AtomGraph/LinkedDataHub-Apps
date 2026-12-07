@@ -5,3 +5,7 @@ docs/docs.trix
 docs/files.xml
 docs/html
 docs/timestamps.xml
+
+# the papers harvester's uv environment
+.venv/
+__pycache__/
