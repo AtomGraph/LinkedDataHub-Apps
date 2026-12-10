@@ -1,0 +1,70 @@
+{
+  "source": "tracks/06-worked-from-london-1.5x.mp4",
+  "output": "tracks/x-worked-from-london.mp4",
+  "poster": "tracks/x-worked-from-london.jpg",
+  "posterAt": 1,
+  "width": 1440,
+  "crop": {
+    "top": 56,
+    "bottom": 30
+  },
+  "cuts": [
+    [
+      6.1,
+      18.2
+    ],
+    [
+      38.0,
+      48.4
+    ],
+    [
+      60.8,
+      65.1
+    ]
+  ],
+  "crf": 20,
+  "caption": {
+    "size": 38,
+    "weight": 500,
+    "inset": 44,
+    "bottom": 40
+  },
+  "captions": [
+    {
+      "in": 0,
+      "out": 6.1,
+      "text": "Nine people, four of them in London. Every territory is in the US."
+    },
+    {
+      "in": 18.2,
+      "out": 27.4,
+      "text": "Which territories are worked from London? Asked on the page."
+    },
+    {
+      "in": 27.4,
+      "out": 38.0,
+      "text": "29 of them, on a map. None near London."
+    },
+    {
+      "in": 48.4,
+      "out": 56.0,
+      "text": "Hand Chicago to a rep near Seattle."
+    },
+    {
+      "in": 56.0,
+      "out": 60.8,
+      "text": "The same map, read again: 28."
+    }
+  ],
+  "slide": {
+    "title": "The application is data.",
+    "links": [
+      {
+        "label": "linkeddatahub.com",
+        "primary": true
+      }
+    ],
+    "fade": 1.0,
+    "seconds": 3
+  }
+}

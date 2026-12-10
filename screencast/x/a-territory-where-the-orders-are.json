@@ -1,0 +1,66 @@
+{
+  "source": "tracks/16-a-territory-where-the-orders-are-1.5x.mp4",
+  "output": "tracks/x-a-territory-where-the-orders-are.mp4",
+  "poster": "tracks/x-a-territory-where-the-orders-are.jpg",
+  "posterAt": 1,
+  "width": 1440,
+  "crop": {
+    "top": 56,
+    "bottom": 30
+  },
+  "cuts": [
+    [
+      4.4,
+      11.5
+    ],
+    [
+      44.5,
+      49.0
+    ]
+  ],
+  "crf": 20,
+  "caption": {
+    "size": 38,
+    "weight": 500,
+    "inset": 44,
+    "bottom": 40
+  },
+  "captions": [
+    {
+      "in": 0,
+      "out": 4.4,
+      "text": "The map shows where the sales reps are. Not where the orders go."
+    },
+    {
+      "in": 11.5,
+      "out": 20.4,
+      "text": "US deliveries to cities nobody covers: Boise on top, 31 orders."
+    },
+    {
+      "in": 20.4,
+      "out": 29.2,
+      "text": "The chart goes on the page that asked."
+    },
+    {
+      "in": 29.2,
+      "out": 40.2,
+      "text": "Open a territory in Boise, from the region's own list."
+    },
+    {
+      "in": 40.2,
+      "out": 44.5,
+      "text": "Read the chart again: Boise is gone."
+    }
+  ],
+  "slide": {
+    "title": "The application is data.",
+    "links": [
+      {
+        "label": "linkeddatahub.com",
+        "primary": true
+      }
+    ],
+    "fade": 1.0,
+    "seconds": 3
+  }
+}
