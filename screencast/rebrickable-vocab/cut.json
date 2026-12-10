@@ -1,0 +1,57 @@
+{
+  "output": "tracks/rebrickable.mp4",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "crf": 20,
+  "source": { "width": 2880, "height": 1800 },
+  "viewport": { "width": 2880, "height": 1620 },
+  "terminal": { "width": 1440, "height": 810 },
+  "maxZoom": 1.5,
+  "minZoom": 1.0,
+  "leadSeconds": 0.3,
+  "trailSeconds": 0.1,
+  "lineOffset": 0.5,
+  "linePad": 1.0,
+  "card": { "seconds": 3.4, "fade": 0.5 },
+  "voice": "tracks/rebrickable-vocab/voice.json",
+  "music": { "file": "tracks/overview/music.mp3", "gain": -22, "duck": -14, "fadeOut": 2.0 },
+  "slide": {
+    "eyebrow": "Open-source Knowledge Graph platform",
+    "title": "Write a vocabulary over your data.",
+    "lede": "Concepts, hierarchies and labels in any language, written in the browser, stored as SKOS, applied by hand or by an assistant whose every change waits for your approval.",
+    "links": [
+      { "label": "linkeddatahub.com", "primary": true },
+      { "label": "github.com/AtomGraph/LinkedDataHub" }
+    ],
+    "note": "Open source under Apache 2.0",
+    "fade": 1.2,
+    "seconds": 6,
+    "at": 5.0
+  },
+  "shots": [
+    { "id": "W1", "line": "W1", "track": "rebrickable-take-c-part1-takep7", "from": "W1-start", "to": "W1-end", "move": "static", "focus": false, "scale": 1 },
+    { "id": "W2", "line": "W2", "track": "rebrickable-take-c-part1-takep6", "from": "W2-start", "to": "W2-end", "move": "static", "focus": false, "scale": 1 },
+    { "id": "W3", "line": "W3", "track": "rebrickable-take-c-part1-takep6", "from": "W3-start", "to": "W3-end", "move": "static", "focus": false, "scale": 1 },
+    { "id": "W4", "line": "W4", "track": "rebrickable-take-c-part1-takep6", "from": "W4-start", "to": "W4-end", "move": "static", "focus": false, "scale": 1 },
+    { "id": "T1", "line": "T1", "track": "rebrickable-take-c-part1-takep6", "from": "T1-start", "to": "T1-end", "move": "static", "focus": false, "scale": 1 },
+    { "id": "T2", "line": "T2", "track": "rebrickable-take-c-part1-takep6", "from": "T2-start", "to": "T2-end", "move": "static", "focus": false, "scale": 1, "hold": 3.5 },
+
+    { "id": "V1", "line": "V1", "track": "rebrickable-take-c-takec15", "from": "V1-start", "to": "V1-end", "move": "static", "focus": false, "scale": 1, "hold": 4.5 },
+    { "id": "V2", "line": "V2", "track": "rebrickable-take-c-takec15", "from": "V2-start", "to": "V2-vehicles-end", "move": "static", "focus": false, "scale": 1, "speed": 1.6 },
+    { "id": "V2b", "track": "rebrickable-take-c-takec15", "from": "V2-vehicles-end", "to": "V2-creatures-end", "move": "static", "focus": false, "scale": 1, "speed": 3.5 },
+    { "id": "V3", "line": "V3", "track": "rebrickable-take-c-takec15", "from": "V3-start", "to": "V3-refused", "move": "static", "focus": false, "scale": 1, "speed": 1.25, "hold": 6 },
+    { "id": "V4", "line": "V4", "track": "rebrickable-take-c-takec13", "from": "V4-start", "to": "V4-end", "move": "static", "focus": false, "scale": 1, "speed": 2.2 },
+    { "id": "V5", "line": "V5", "track": "rebrickable-take-c-takec14", "from": "V5a-start", "to": "V5b-end", "move": "static", "focus": false, "scale": 1, "speed": 1.8 },
+    { "id": "A1", "line": "A1", "track": "rebrickable-take-c-takec14", "from": "A1-start", "to": "A1-asked", "move": "static", "focus": false, "scale": 1 },
+    { "id": "A2w", "track": "rebrickable-take-c-takec14", "from": "A1-asked", "to": "A2-plan", "move": "static", "focus": false, "scale": 1, "speed": 34 },
+    { "id": "A2", "line": "A2", "track": "rebrickable-take-c-takec14", "from": "A2-plan", "to": "A3-execute", "move": "static", "focus": false, "scale": 1 },
+    { "id": "A3w", "track": "rebrickable-take-c-takec14", "from": "A3-execute", "to": "A3-done", "move": "static", "focus": false, "scale": 1, "speed": 12 },
+    { "id": "A3", "line": "A3", "track": "rebrickable-take-c-takec14", "from": "A3-done", "to": "A3-done", "move": "static", "focus": false, "scale": 1, "hold": 6.5 },
+    { "id": "V6", "line": "V6", "track": "rebrickable-take-c-takec14", "from": "V6-chat", "to": "V6-end", "move": "static", "focus": false, "scale": 1 },
+    { "id": "P1a", "track": "rebrickable-take-c-versioning-takev2", "from": "P1-start", "to": "P1-history", "move": "static", "focus": false, "scale": 1, "speed": 1.5 },
+    { "id": "P1", "line": "P1", "track": "rebrickable-take-c-versioning-takev2", "from": "P1-history", "to": "P1-end", "move": "static", "focus": false, "scale": 1, "speed": 1.25 },
+
+    { "id": "Z1", "line": "Z1", "track": "rebrickable-take-c-part1-takep8", "from": "Z1-start", "to": "Z1-end", "move": "static", "focus": false, "scale": 1, "kind": "close", "hold": 13 }
+  ]
+}

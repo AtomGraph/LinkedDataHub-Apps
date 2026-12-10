@@ -1,0 +1,38 @@
+{
+  "output": "tracks/rebrickable.mp4",
+  "width": 1440,
+  "height": 900,
+  "fps": 30,
+  "crf": 20,
+  "leadSeconds": 0.3,
+  "trailSeconds": 0.1,
+  "maxSeconds": 180,
+  "minZoom": 1.0,
+  "maxZoom": 1.6,
+  "source": { "width": 2880, "height": 1800 },
+  "caption": { "font": "/System/Library/Fonts/Helvetica.ttc", "size": 40 },
+  "padColor": "black",
+  "shots": [
+    { "id": "W1", "track": "rebrickable-take-c-part1-takep6", "from": "W1-start", "to": "W1-end", "focus": false, "hold": 0.6, "caption": "Rebrickable's LEGO database, as a LinkedDataHub dataspace" },
+    { "id": "W2", "track": "rebrickable-take-c-part1-takep6", "from": "W2-start", "to": "W2-end", "focus": false, "hold": 0.6, "caption": "Built by an AI agent from the download: mappings, ontology, pages" },
+    { "id": "W3", "track": "rebrickable-take-c-part1-takep6", "from": "W3-start", "to": "W3-end", "move": "push", "hold": 0.8, "caption": "Every set lists its parts; every part, its colours" },
+    { "id": "W4", "track": "rebrickable-take-c-part1-takep6", "from": "W4-start", "to": "W4-end", "focus": false, "hold": 0.8, "caption": "The themes are a vocabulary: a hierarchy, shown as a tree" },
+    { "id": "T1", "track": "rebrickable-take-c-part1-takep6", "from": "T1-start", "to": "T1-end", "move": "static", "hold": 1.0, "caption": "Themes answer one question: which product line" },
+    { "id": "T2", "track": "rebrickable-take-c-part1-takep6", "from": "T2-start", "to": "T2-end", "focus": false, "hold": 0.6, "caption": "Which sets are vehicles? So, write one." },
+
+    { "id": "V1", "track": "rebrickable-take-c-takec10", "from": "V1-start", "to": "V1-end", "focus": false, "hold": 1.0, "caption": "A new scheme: Play features" },
+    { "id": "V2", "track": "rebrickable-take-c-takec10", "from": "V2-start", "to": "V2-creatures-end", "speed": 1.5, "focus": false, "hold": 0.8, "caption": "Its concepts, each with a preferred label, in any language" },
+    { "id": "V3", "track": "rebrickable-take-c-takec10", "from": "V3-start", "to": "V3-refused", "speed": 1.25, "focus": false, "hold": 1.2, "caption": "A concept without a label isn't accepted" },
+    { "id": "V4", "track": "rebrickable-take-c-takec10", "from": "V4-start", "to": "V4-end", "speed": 1.5, "focus": false, "hold": 1.0, "caption": "And a hierarchy, built the same way" },
+    { "id": "V5a", "track": "rebrickable-take-c-takec10", "from": "V5a-start", "to": "V5a-end", "speed": 1.25, "focus": false, "hold": 0.8, "caption": "Now classify the data with it: a Space set is a vehicle" },
+    { "id": "V5b", "track": "rebrickable-take-c-takec10", "from": "V5b-start", "to": "V5b-end", "speed": 1.25, "focus": false, "hold": 0.8, "caption": "So is a City one" },
+    { "id": "A1", "track": "rebrickable-take-c-takec10", "from": "A1-start", "to": "A1-asked", "focus": false, "hold": 0.4, "caption": "Two by hand. For the rest, ask." },
+    { "id": "A2w", "track": "rebrickable-take-c-takec10", "from": "A1-asked", "to": "A2-plan", "speed": 34, "focus": false, "caption": "⏩ sped up: the assistant writes a plan" },
+    { "id": "A2", "track": "rebrickable-take-c-takec10", "from": "A2-plan", "to": "A3-execute", "focus": false, "hold": 1.5, "caption": "A plan, in Web-Algebra; nothing changes until it is executed" },
+    { "id": "A3w", "track": "rebrickable-take-c-takec10", "from": "A3-execute", "to": "A3-done", "speed": 12, "focus": false, "caption": "⏩ sped up: executing" },
+    { "id": "A3", "track": "rebrickable-take-c-takec10", "from": "A3-done", "to": "A3-done", "focus": false, "hold": 3.0, "caption": "The same writes a person would make, under the same permissions" },
+    { "id": "V6", "track": "rebrickable-take-c-takec10", "from": "V6-chat", "to": "V6-end", "focus": false, "hold": 1.5, "caption": "The conversation stays; the concept's page lists what it classifies" },
+
+    { "id": "Z1", "track": "rebrickable-take-c-part1-takep6", "from": "Z1-start", "to": "Z1-end", "focus": false, "hold": 2.0, "caption": "Stored as SKOS, yours to download. linkeddatahub.com" }
+  ]
+}
