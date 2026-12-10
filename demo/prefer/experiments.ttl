@@ -1,0 +1,34 @@
+@prefix dh:   <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix ldh:  <https://w3id.org/atomgraph/linkeddatahub#> .
+@prefix ac:   <https://w3id.org/atomgraph/client#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix sp:   <http://spinrdf.org/sp#> .
+@prefix spin: <http://spinrdf.org/spin#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+<> a dh:Container ;
+    dct:title "Experiments" ;
+    dct:description "Fermentation experiments: sets of runs that follow one protocol" ;
+    rdf:_1 <#select-experiments> .
+
+<#select-experiments> a ldh:Object ;
+    rdf:value <#select-experiments-view> .
+
+<#select-experiments-view> a ldh:View ;
+    dct:title "Fermentation experiments" ;
+    spin:query <#select-experiments-query> ;
+    ac:mode ac:TableMode .
+
+<#select-experiments-query> a sp:Select ;
+    dct:title "Select fermentation experiments" ;
+    sp:text """PREFIX obo:  <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?experiment
+WHERE
+  { GRAPH ?g
+      { ?experiment a obo:PREFER_0000003
+        OPTIONAL { ?experiment rdfs:label ?label }
+      }
+  }
+ORDER BY ?label""" .

@@ -1,0 +1,104 @@
+@prefix :       <#> .
+@prefix ldh:    <https://w3id.org/atomgraph/linkeddatahub#> .
+@prefix ac:     <https://w3id.org/atomgraph/client#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix sp:     <http://spinrdf.org/sp#> .
+@prefix spin:   <http://spinrdf.org/spin#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix obo:    <http://purl.obolibrary.org/obo/> .
+
+# The model is PREFER itself, imported from the ontology/ document by install.sh. This file only adds
+# what the forms need and the base release leaves out: labels of the bare IAO and OBI properties, the
+# numeric value property of OBI's value specifications, and the views that list a run's variables and
+# the runs of an experiment or a bioreactor. Labels of the external classes the data uses (ChEBI,
+# NCBITaxon, units) are data, in the terms/ document, where the page queries can read them.
+
+: a owl:Ontology .
+
+# external terms the runs use, labelled so the pages say what they are
+
+obo:IAO_0000136 rdfs:label "is about"@en ;
+    rdfs:isDefinedBy : .
+
+obo:RO_0000086 rdfs:label "has quality"@en ;
+    rdfs:isDefinedBy : .
+
+obo:OBI_0001938 rdfs:label "has value specification"@en ;
+    rdfs:isDefinedBy : .
+
+# PREFER's restrictions name OBI value specifications but the base release has no property for the
+# number itself; OBI's own is used, as in the full release
+obo:OBI_0001937 a owl:DatatypeProperty ;
+    rdfs:label "has specified numeric value"@en ;
+    rdfs:range xsd:decimal ;
+    rdfs:isDefinedBy : .
+
+# views
+
+# on a fermentation run: its process variables, measured and calculated, with their values
+obo:PREFER_8000060 ldh:view :RunVariables .
+
+:RunVariables a ldh:View ;
+    dct:title "Process variables" ;
+    spin:query :SelectRunVariables ;
+    ac:mode ac:TableMode ;
+    ldh:showWhenEmpty false ;
+    rdfs:isDefinedBy : .
+
+:SelectRunVariables a sp:Select ;
+    dct:title "Process variables of a run" ;
+    sp:text """PREFIX obo: <http://purl.obolibrary.org/obo/>
+
+SELECT DISTINCT ?variable
+WHERE
+  { GRAPH ?g
+      {   { $about obo:PREFER_8000060 ?variable }
+        UNION
+          { ?variable obo:IAO_0000136 $about }
+      }
+  }""" ;
+    rdfs:isDefinedBy : .
+
+# on a bioreactor: the runs that used it
+obo:PREFER_8000006 ldh:inverseView :RunsInBioreactor .
+
+:RunsInBioreactor a ldh:View ;
+    dct:title "Runs in this bioreactor" ;
+    spin:query :SelectRunsInBioreactor ;
+    ac:mode ac:TableMode ;
+    ldh:showWhenEmpty false ;
+    rdfs:isDefinedBy : .
+
+:SelectRunsInBioreactor a sp:Select ;
+    dct:title "Runs in a bioreactor" ;
+    sp:text """PREFIX obo: <http://purl.obolibrary.org/obo/>
+
+SELECT DISTINCT ?run
+WHERE
+  { GRAPH ?g
+      { ?run obo:PREFER_8000006 $about }
+  }""" ;
+    rdfs:isDefinedBy : .
+
+# on a fermentation experiment: its runs
+obo:PREFER_8000002 ldh:inverseView :RunsOfExperiment .
+
+:RunsOfExperiment a ldh:View ;
+    dct:title "Runs in this experiment" ;
+    spin:query :SelectRunsOfExperiment ;
+    ac:mode ac:TableMode ;
+    ldh:showWhenEmpty false ;
+    rdfs:isDefinedBy : .
+
+:SelectRunsOfExperiment a sp:Select ;
+    dct:title "Runs of an experiment" ;
+    sp:text """PREFIX obo: <http://purl.obolibrary.org/obo/>
+
+SELECT DISTINCT ?run
+WHERE
+  { GRAPH ?g
+      { ?run obo:PREFER_8000002 $about }
+  }""" ;
+    rdfs:isDefinedBy : .

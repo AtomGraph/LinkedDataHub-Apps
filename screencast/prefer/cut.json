@@ -1,0 +1,149 @@
+{
+  "output": "tracks/prefer.mp4",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "crf": 20,
+  "source": {
+    "width": 2880,
+    "height": 1800
+  },
+  "viewport": {
+    "width": 2880,
+    "height": 1620
+  },
+  "maxZoom": 1.6,
+  "minZoom": 1.1,
+  "leadSeconds": 0.3,
+  "trailSeconds": 0.1,
+  "lineOffset": 0.5,
+  "linePad": 1.0,
+  "card": {
+    "seconds": 3.4,
+    "fade": 0.5
+  },
+  "wordmark": "LinkedDataHub",
+  "voice": "tracks/prefer/voice.json",
+  "music": {
+    "file": "tracks/overview/music.mp3",
+    "gain": -22,
+    "duck": -14,
+    "fadeOut": 2.0
+  },
+  "slide": {
+    "eyebrow": "PREFER in LinkedDataHub",
+    "title": "An ontology, tested against its own questions.",
+    "lede": "Load an ontology into a dataspace, describe data in its terms, and run its competency questions as live queries.",
+    "links": [
+      {
+        "label": "linkeddatahub.com",
+        "primary": true
+      },
+      {
+        "label": "github.com/AtomGraph/LinkedDataHub"
+      }
+    ],
+    "note": "Open source under Apache 2.0",
+    "fade": 1.2,
+    "seconds": 6,
+    "at": 1.0
+  },
+  "tone": {
+    "file": "tracks/overview/tone.mp3",
+    "gain": -8
+  },
+  "shots": [
+    {
+      "id": "P1",
+      "line": "P1",
+      "track": "prefer-film",
+      "from": "P1-start",
+      "to": "P1-end",
+      "move": "static",
+      "focus": false,
+      "scale": 1
+    },
+    {
+      "id": "P2",
+      "line": "P2",
+      "track": "prefer-film",
+      "from": "P2-start",
+      "to": "P2-end",
+      "move": "zoom"
+    },
+    {
+      "id": "P3",
+      "line": "P3",
+      "track": "prefer-film",
+      "from": "P3-start",
+      "to": "P3-end",
+      "move": "zoom"
+    },
+    {
+      "id": "P4",
+      "line": "P4",
+      "track": "prefer-film",
+      "from": "P4-start",
+      "to": "P4-end",
+      "move": "zoom",
+      "minZoom": 1.0
+    },
+    {
+      "id": "P5",
+      "line": "P5",
+      "track": "prefer-film",
+      "from": "P5-start",
+      "to": "P5-end",
+      "move": "zoom",
+      "minZoom": 1.0
+    },
+    {
+      "id": "P6",
+      "line": "P6",
+      "track": "prefer-film",
+      "from": "P6-start",
+      "to": "P6-end",
+      "move": "zoom",
+      "via": [
+        "P6-run",
+        "P6-variables"
+      ],
+      "minZoom": 1.0
+    },
+    {
+      "id": "P7",
+      "line": "P7",
+      "track": "prefer-film-takeform",
+      "from": "P7-start",
+      "to": "P7-end",
+      "move": "zoom",
+      "via": [
+        "P7-form"
+      ],
+      "minZoom": 1.0,
+      "toOffset": -6.5
+    },
+    {
+      "id": "P8",
+      "line": "P8",
+      "track": "prefer-film",
+      "from": "P4-start",
+      "to": "P4-end",
+      "move": "zoom",
+      "minZoom": 1.0
+    },
+    {
+      "id": "Z1",
+      "line": "Z1",
+      "track": "prefer-film",
+      "from": "Z1",
+      "to": "end",
+      "hold": 13.0,
+      "move": "static",
+      "focus": false,
+      "scale": 1,
+      "kind": "close",
+      "lineOffset": 2.6
+    }
+  ]
+}

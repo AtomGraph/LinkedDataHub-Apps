@@ -1,0 +1,34 @@
+@prefix dh:   <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix ldh:  <https://w3id.org/atomgraph/linkeddatahub#> .
+@prefix ac:   <https://w3id.org/atomgraph/client#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix sp:   <http://spinrdf.org/sp#> .
+@prefix spin: <http://spinrdf.org/spin#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+<> a dh:Container ;
+    dct:title "Bioreactors" ;
+    dct:description "The bioreactors the runs used" ;
+    rdf:_1 <#select-bioreactors> .
+
+<#select-bioreactors> a ldh:Object ;
+    rdf:value <#select-bioreactors-view> .
+
+<#select-bioreactors-view> a ldh:View ;
+    dct:title "Bioreactors" ;
+    spin:query <#select-bioreactors-query> ;
+    ac:mode ac:TableMode .
+
+<#select-bioreactors-query> a sp:Select ;
+    dct:title "Select bioreactors" ;
+    sp:text """PREFIX obo:  <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?bioreactor
+WHERE
+  { GRAPH ?g
+      { ?bioreactor a obo:PREFER_0000014
+        OPTIONAL { ?bioreactor rdfs:label ?label }
+      }
+  }
+ORDER BY ?label""" .

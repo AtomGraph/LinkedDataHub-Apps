@@ -1,0 +1,53 @@
+@prefix dh:   <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix uom:  <https://w3id.org/uom/> .
+
+<> a dh:Item ;
+    dct:title "GHLTYR-168, repeated batch, 5 L" ;
+    foaf:primaryTopic <#this> .
+
+<#this> a obo:PREFER_0000004 ;
+    rdfs:label "GHLTYR-168 repeated batch, 5 L" ;
+    dct:description "Third of five repeated batches within 100 h, 70% of the broth replaced each time, the most productive batch. Repeated batch is not one of PREFER's operation modes, so it is stated here only. Figures from Table 1 of Li et al. 2020." ;
+    dct:source <https://doi.org/10.1080/21655979.2020.1804177> ;
+    obo:PREFER_8000002 <../../experiments/li-2020-tyrosine/#this> ;
+    obo:PREFER_8000006 <../../bioreactors/baoxing-5l/#this> ;
+    obo:PREFER_8000015 <#strain> ;
+    obo:PREFER_8000017 <#product> .
+
+<#strain> a obo:PREFER_0000012 ;
+    rdfs:label "E. coli GHLTYR-168" ;
+    obo:RO_0000086 <#taxon> .
+
+<#taxon> a obo:PREFER_8000045 ;
+    rdfs:label "Escherichia coli quality" .
+
+<#product> a obo:CHEBI_17895 ;
+    rdfs:label "L-tyrosine" .
+
+<#productivity> a obo:PREFER_0000113 ;
+    rdfs:label "L-tyrosine productivity" ;
+    obo:IAO_0000136 <#this> ;
+    obo:OBI_0001938 <#productivity-value> .
+
+<#productivity-value> a uom:g.L-1.h-1 ;
+    obo:OBI_0001937 2.53 .
+
+<#yield> a obo:PREFER_0000117 ;
+    rdfs:label "L-tyrosine yield on glucose" ;
+    obo:IAO_0000136 <#this> ;
+    obo:OBI_0001938 <#yield-value> .
+
+<#yield-value> a uom:g.g-1 ;
+    obo:OBI_0001937 0.301 .
+
+<#titer> a obo:PREFER_0000074 ;
+    rdfs:label "final L-tyrosine titre" ;
+    obo:IAO_0000136 <#this> ;
+    obo:OBI_0001938 <#titer-value> .
+
+<#titer-value> a uom:g.L-1 ;
+    obo:OBI_0001937 45.6 .
