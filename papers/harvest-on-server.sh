@@ -17,6 +17,8 @@
 #   LDH_BASE=https://papers.linkeddatahub.com/
 #   LDH_CERT_FILE=/etc/papers-harvest/harvester.p12   the harvester agent's keystore (create-agent.sh), or a PEM
 #   LDH_CERT_PASSWORD=…
+#   LDH_PROXY=https://papers.linkeddatahub.com:5443/  optional: where the dataspace accepts a client certificate,
+#                                                     when not on LDH_BASE's own port (as the ldh CLI's --proxy)
 #   HARVEST_ARGS='--set cs:cs:DB --keywords "RDF, SPARQL, knowledge graph" --max-results 50 --verify-ssl'
 #                                                     shell words, as on a command line
 #   DOCKER_RUN_ARGS='--add-host=…'                    optional, extra `docker run` options
@@ -61,7 +63,7 @@ log "harvesting into ${LDH_BASE%/}/arxiv/: ${args[*]} $*"
 docker run --rm --name papers-harvest \
     --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
     -v "$(realpath "$LDH_CERT_FILE"):$cert:ro" \
-    -e LDH_CERT_FILE="$cert" -e LDH_CERT_PASSWORD \
+    -e LDH_CERT_FILE="$cert" -e LDH_CERT_PASSWORD -e LDH_PROXY \
     "${docker_args[@]}" \
     "$IMAGE" --container "${LDH_BASE%/}/arxiv/" "${args[@]}" "$@"
 log "harvest done"
