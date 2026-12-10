@@ -36,7 +36,16 @@
     schema:telephone "(171) 555-2222" .</pre>
         <p>An HTML page with no JSON-LD has no RDF representation, so the proxy answers <code>406 Not Acceptable</code>. The user interface then opens the
             page in a new browser tab, as an ordinary external link would.</p>
-        <p>The proxy only accepts external (non-relative to the current dataspace's base URI) URLs; local URLs have to be dereferenced directly.</p>
+        <p>Any other non-RDF body, such as an image, is passed through when its media type matches the request's <code>Accept</code>, and answered
+            <code>406 Not Acceptable</code> otherwise. An object block whose value is an external image requests RDF, gets the <code>406</code> and shows the image.
+            A body relayed byte for byte, whether such a file or an error page, is served with <code>Content-Security-Policy: default-src 'none'; sandbox</code>, so content from
+            another origin cannot act as the dataspace's own.</p>
+        <p>The proxy only accepts external (non-relative to the current dataspace's base URI) URLs; local URLs have to be dereferenced directly. The URL has to be
+            <code>http</code> or <code>https</code>: any other scheme is refused with <code>400 Bad Request</code>. A URI under a <a href="../../dataspace/#mounts">mount point</a>
+            is a URI of the dataspace and is requested directly as well.</p>
+        <p>A browser's request for HTML is answered with the dataspace's own page, which then fetches the RDF through the proxy and renders it client-side. When the proxy is
+            <a href="../../configuration/#linked-data">disabled</a>, a <code>?uri=</code> naming anything other than one of the instance's dataspaces is answered
+            <code>403 Forbidden</code> for browsers and RDF clients alike.</p>
         <p>The proxy forwards the origin's <code>ETag</code> and <code>Last-Modified</code> validators and passes conditional request headers
             (<code>If-Match</code>, <code>If-None-Match</code>, <code>If-Modified-Since</code>, <code>If-Unmodified-Since</code>) through. Preconditioned
             writes against proxied documents are therefore evaluated at the origin. Error statuses from the origin reach the client unchanged.</p>
@@ -59,8 +68,11 @@ Link: &lt;https://unesco-thesaurus.demo.linkeddatahub.com/sparql&gt;; rel="http:
                 remote documents query the <em>remote</em> endpoint</li>
             <li>Writes are graph-scoped SPARQL updates (<code>PATCH</code>) or appends (<code>POST</code>) sent through the proxy under the origin's
                 <code>If-Match</code> precondition</li>
-            <li>Requests carry the delegated identity of the requesting agent, so the remote dataspace's <a href="../../administration/acl/">access control</a>
+            <li>Requests to another dataspace of the same instance carry the delegated identity of the requesting agent, so that dataspace's <a href="../../administration/acl/">access control</a>
                 arbitrates every operation</li>
+            <li>To any other origin, a read goes out anonymous, so browsing a foreign site does not announce the agent to it, while a write is delegated: the platform presents its
+                own certificate with an <code>On-Behalf-Of</code> header naming the agent, and the target's access control decides on the agent. A <code>GET</code> that a write
+                continues as after a <code>303 See Other</code> is a read again</li>
         </ul>
         <p>In the user interface this means you can <a href="../../../user-guide/browse-data/">browse</a> a remote dataspace and
             <a href="../../../user-guide/add-data/">add data</a> to its documents the same way as to local ones, provided the remote access control allows it.</p>

@@ -17,7 +17,7 @@
     <div>
         <h2 id="docker">Docker</h2>
         <p>Mounting files — config, ontologies, stylesheets — into the default Docker setup covers many cases; for local runs, mount them with <samp>docker-compose.override.yml</samp> as shown in <a href="../../reference/configuration/#compose-override">Compose overrides</a>. But you may also want to build a dedicated Docker image for your app using LinkedDataHub as the base. Usually this is done to <code>COPY</code> files inside the image or <code>RUN</code> additional commands.</p>
-        <p>The recommended approach is a multi-stage Docker build: the first stage uses Maven to compile your WAR overlay, and the second stage copies it into the LinkedDataHub base image alongside any static files:</p>
+        <p>The recommended approach is a multi-stage Docker build: the first stage uses Maven to compile your classes into a jar, and the second stage copies it into the webapp of the LinkedDataHub base image alongside any static files:</p>
         <pre>FROM maven:3.9-eclipse-temurin-21 AS maven
 
 WORKDIR /usr/src/myapp
@@ -25,43 +25,40 @@ WORKDIR /usr/src/myapp
 COPY src /usr/src/myapp/src
 COPY pom.xml /usr/src/myapp/pom.xml
 
-RUN mvn clean install
+RUN mvn clean package
 
 # =================
 
-FROM atomgraph/linkeddatahub:6.0.0
+FROM atomgraph/linkeddatahub:6.7.1
 
 WORKDIR $CATALINA_HOME
 
 ENV SERVLET_NAME=com.example.myapp.Application
 
-COPY --from=maven /usr/src/myapp/target/ROOT webapps/ROOT
+COPY --from=maven /usr/src/myapp/target/myapp.jar webapps/ROOT/WEB-INF/lib/myapp.jar
 
 COPY files/layout.xsl /usr/local/tomcat/webapps/ROOT/static/com/example/myapp/xsl/layout.xsl
 COPY files/client.xsl /usr/local/tomcat/webapps/ROOT/static/com/example/myapp/xsl/client.xsl
 COPY files/style.css  /usr/local/tomcat/webapps/ROOT/static/com/example/myapp/css/style.css</pre>
-        <p>Replace <samp>6.0.0</samp> with the LinkedDataHub release you are running.</p>
+        <p>Replace <samp>6.7.1</samp> with the LinkedDataHub release you are running. An app without Java code of its own needs the second stage only.</p>
         <p><code>SERVLET_NAME</code> must be set to the fully-qualified name of your JAX-RS application class (see the <a href="#java">Java section</a> below).</p>
     </div>
     <div>
         <h2 id="java">Java</h2>
         <p>The Java layer of LinkedDataHub is a Maven project with a webapp layout. It uses JAX-RS — specifically <a href="https://eclipse-ee4j.github.io/jersey/" target="_blank">Jersey 3</a> — as the HTTP/REST framework, and <a href="https://jena.apache.org" target="_blank">Apache Jena</a> 6 for RDF I/O.</p>
-        <p>If you want to extend the Java codebase, for example to add a custom REST endpoint, create a new Maven project (Java 21, packaged as WAR named <samp>ROOT</samp>) with LinkedDataHub as a WAR overlay dependency:</p>
-        <pre>&lt;dependencies&gt;
+        <p>If you want to extend the Java codebase, for example to add a custom REST endpoint, create a new Maven project (Java 21, packaged as a jar) that depends on LinkedDataHub's classes. The dependency is <code>provided</code>: the classes and every library they bring are in the image's webapp already, so your jar carries your own code alone. What the platform itself declares <code>provided</code>, such as <samp>jakarta.servlet:jakarta.servlet-api</samp>, is declared the same way when your code uses it.</p>
+        <pre>&lt;packaging&gt;jar&lt;/packaging&gt;
+
+&lt;dependencies&gt;
     &lt;dependency&gt;
         &lt;groupId&gt;com.atomgraph&lt;/groupId&gt;
         &lt;artifactId&gt;linkeddatahub&lt;/artifactId&gt;
-        &lt;version&gt;6.0.0&lt;/version&gt;
-        &lt;classifier&gt;classes&lt;/classifier&gt;
-    &lt;/dependency&gt;
-    &lt;dependency&gt;
-        &lt;groupId&gt;com.atomgraph&lt;/groupId&gt;
-        &lt;artifactId&gt;linkeddatahub&lt;/artifactId&gt;
-        &lt;version&gt;6.0.0&lt;/version&gt;
-        &lt;type&gt;war&lt;/type&gt;
+        &lt;version&gt;6.7.1&lt;/version&gt;
+        &lt;scope&gt;provided&lt;/scope&gt;
     &lt;/dependency&gt;
 &lt;/dependencies&gt;
 &lt;build&gt;
+    &lt;finalName&gt;myapp&lt;/finalName&gt;
     &lt;plugins&gt;
         &lt;plugin&gt;
             &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
@@ -70,23 +67,14 @@ COPY files/style.css  /usr/local/tomcat/webapps/ROOT/static/com/example/myapp/cs
                 &lt;release&gt;21&lt;/release&gt;
             &lt;/configuration&gt;
         &lt;/plugin&gt;
-        &lt;plugin&gt;
-            &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
-            &lt;artifactId&gt;maven-war-plugin&lt;/artifactId&gt;
-            &lt;configuration&gt;
-                &lt;warName&gt;ROOT&lt;/warName&gt;
-                &lt;webappDirectory&gt;target/ROOT&lt;/webappDirectory&gt;
-                &lt;attachClasses&gt;true&lt;/attachClasses&gt;
-                &lt;overlays&gt;
-                    &lt;overlay&gt;
-                        &lt;groupId&gt;com.atomgraph&lt;/groupId&gt;
-                        &lt;artifactId&gt;linkeddatahub&lt;/artifactId&gt;
-                    &lt;/overlay&gt;
-                &lt;/overlays&gt;
-            &lt;/configuration&gt;
-        &lt;/plugin&gt;
     &lt;/plugins&gt;
 &lt;/build&gt;</pre>
+        <div class="ac-alert va-informative" role="status">
+            <span class="ac-alert-ic"><span aria-hidden="true" class="msi outline">info</span></span>
+            <div class="ac-alert-body">
+                <p class="ac-alert-text">Since LinkedDataHub 6.7.0 a release publishes <samp>com.atomgraph:linkeddatahub</samp> to Maven Central as a jar of its classes, with no WAR and no <samp>classes</samp>-classified jar. A project that depended on the classifier drops it, and one that overlaid the WAR (<code>&lt;type&gt;war&lt;/type&gt;</code>) builds on the <samp>atomgraph/linkeddatahub</samp> image instead, as shown above.</p>
+            </div>
+        </div>
         <p>After adding a new endpoint, extend LinkedDataHub's JAX-RS application class (<code>com.atomgraph.linkeddatahub.Application</code>) and register your class there. Set the <code>SERVLET_NAME</code> Docker environment variable to the fully-qualified name of your subclass so LinkedDataHub loads it instead of the default application.</p>
         <p>By convention, static files (e.g. stylesheets, images) are placed in the <samp>src/main/webapp/static/</samp> folder in the codebase, which then becomes <samp>/usr/local/tomcat/webapps/ROOT/static/</samp> within the webapp deployed in the Docker container, and is served at <samp>static/</samp> under the dataspace's base URI.</p>
         <p>This means that if you want to deploy static files as part of your LinkedDataHub app, you will have to either mount them into the <samp>/usr/local/tomcat/webapps/ROOT/static/</samp> folder in the container, or copy them into a custom Docker image to the same effect.</p>

@@ -45,31 +45,29 @@ OWNER_STATE_OR_PROVINCE=Denmark
 OWNER_COUNTRY_NAME=DK</pre>
                 If port 81 or 4443 is already in use on your machine, choose different <code>HTTP_PORT</code>/<code>HTTPS_PORT</code> values.
             </li>
-            <li>Set up the server's TLS certificates by running this from the command line:
-                <pre>./bin/server-cert-gen.sh .env nginx ssl</pre>
-                The script will create an <samp>ssl/server</samp> sub-folder where the TLS certificate will be stored.
-            </li>
-            <li>Create the following secrets with certificate/truststore passwords:
-                <ul>
-                    <li><samp>secrets/client_truststore_password.txt</samp></li>
-                    <li><samp>secrets/owner_cert_password.txt</samp></li>
-                    <li><samp>secrets/secretary_cert_password.txt</samp></li>
-                </ul>
-                The one you will need to remember in order to authenticate with LinkedDataHub <a href="../get-an-account/#install-cert">using WebID client certificate</a> is <samp>owner_cert_password</samp>.
-            </li>
             <li>(Optional) If you need to configure Bearer token authentication for SPARQL services, create <samp>secrets/credentials.trig</samp> with your service credentials. See the <a href="../../reference/configuration/#secrets">configuration reference</a> for details.</li>
             <li>Run this from the command line:
                 <pre>make up -- --build</pre>
                 (<samp>make up</samp> forwards its arguments to <samp>docker-compose up</samp>; the <samp>--</samp> is needed before arguments starting with <samp>-</samp>.)
-                LinkedDataHub will start and mount the following sub-folders:
+                On its first run <samp>make up</samp> creates what the stack needs and does not have yet, and keeps what already exists:
+                <ul>
+                    <li><samp>PROXY_SECRET</samp> and <samp>FUSEKI_ADMIN_PASSWORD</samp> in <samp>.env</samp>, two random values Docker Compose refuses to start without (<samp>make secrets</samp>; see the <a href="../../reference/configuration/#compose-variables">configuration reference</a>)</li>
+                    <li>the certificate and truststore passwords <samp>secrets/client_truststore_password.txt</samp>, <samp>secrets/owner_cert_password.txt</samp> and <samp>secrets/secretary_cert_password.txt</samp> (<samp>make secrets</samp>). The one you will need in order to authenticate with LinkedDataHub <a href="../get-an-account/#install-cert">using WebID client certificate</a> is <samp>owner_cert_password</samp></li>
+                    <li>the server's TLS certificate in <samp>ssl/server</samp>, made by <samp>./bin/server-cert-gen.sh .env nginx ssl</samp> (<samp>make cert</samp>)</li>
+                </ul>
+                To set any of them yourself, create it before the first <samp>make up</samp>.
+                LinkedDataHub will then start and mount the following sub-folders:
                 <pre>LinkedDataHub/
 ├── config/     # dataspace and service configuration (dataspaces.trig, system.trig)
 ├── datasets/   # owner and secretary agent metadata
 ├── fuseki/     # the triplestore's persisted RDF data, one TDB2 directory per dataset
+├── packages/   # stylesheets of the imported packages
+├── sef/        # client-side stylesheets compiled for dataspaces that import packages
 ├── settings/   # dataspace settings changed at runtime, applied over config/ on restart
 ├── ssl/
 │   ├── owner/      # your WebID certificate (keystore.p12)
-│   └── secretary/  # the service agent's certificate
+│   ├── secretary/  # the service agent's certificate
+│   └── server/     # the server's TLS certificate
 └── uploads/    # content-hashed file uploads</pre>
             </li>
         </ol>
@@ -103,6 +101,22 @@ OWNER_COUNTRY_NAME=DK</pre>
                     <td>Stop the services; <samp>make down -- -v</samp> also removes the Docker volumes</td>
                 </tr>
                 <tr>
+                    <th scope="row"><samp>make logs</samp></th>
+                    <td>Follow the log of the <samp>linkeddatahub</samp> service, or of the services named after it</td>
+                </tr>
+                <tr>
+                    <th scope="row"><samp>make secrets</samp>, <samp>make cert</samp></th>
+                    <td>Generate the secrets and the server certificate that are missing; <samp>make up</samp> runs both</td>
+                </tr>
+                <tr>
+                    <th scope="row"><samp>make public</samp></th>
+                    <td>Grant anonymous read access to every end-user document, with <samp>ldh admin make-public</samp></td>
+                </tr>
+                <tr>
+                    <th scope="row"><samp>make reindex</samp></th>
+                    <td>Rebuild the <a href="../../reference/configuration/#search-index">search index</a> from the data, after a bulk load</td>
+                </tr>
+                <tr>
                     <th scope="row"><samp>make drop</samp></th>
                     <td>Wipe the setup completely, as described under <a href="#reset">Reset</a></td>
                 </tr>
@@ -114,7 +128,7 @@ OWNER_COUNTRY_NAME=DK</pre>
         <h2 id="reset">Reset</h2>
         <p>If you need to start fresh and wipe the existing setup, you can do that using:</p>
         <pre>make drop</pre>
-        <p>It stops the services, removes the Docker volumes, and wipes the local <samp>datasets</samp>, <samp>fuseki</samp>, <samp>ssl</samp> and <samp>uploads</samp> folders.</p>
+        <p>It asks for confirmation, then stops the services, removes the Docker volumes, and wipes the local <samp>datasets</samp>, <samp>fuseki</samp>, <samp>ssl</samp>, <samp>uploads</samp>, <samp>sef</samp>, <samp>packages</samp> and <samp>settings</samp> folders.</p>
         <div class="ac-alert va-informative" role="status">
             <span class="ac-alert-ic"><span aria-hidden="true" class="msi outline">info</span></span>
             <div class="ac-alert-body">

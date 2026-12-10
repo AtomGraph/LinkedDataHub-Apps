@@ -37,8 +37,12 @@
     <p>The view runs its query wherever the query runs: against the dataspace's own SPARQL service, or against the
     <a href="../resources/#queries">service the query names</a> with <code>ldh:service</code>. A view over a query that names an
     external endpoint therefore lists that endpoint's resources on the page.</p>
+    <p>Where the service states <a href="../resources/#services"><code>ldh:dereferenceable false</code></a>, its resources have no documents of their own, and the view links
+    each one to a description of it on that service instead of to its URI.</p>
     <p>Views can be rendered in multiple layout modes: properties, list, grid, table, map, chart, and graph. They also show
-    the total number of results and allow result ordering by property. In the table mode, columns can be sorted by clicking
+    the total number of results and allow result ordering by property. The total is counted over the query as a whole, so a view over a
+    grouped query (<code>GROUP BY</code>, <code>HAVING</code>) counts its groups, and paging, counting and the map mode leave a sub-query's own
+    <code>LIMIT</code> and <code>OFFSET</code> as they are. In the table mode, columns can be sorted by clicking
     their headers; the sort order follows each column's datatype.</p>
     <div>
         <h2 id="projecting-variables">Projecting variables</h2>
@@ -73,14 +77,15 @@ WHERE {
     </div>
     <div>
         <h2 id="inline-creation">Inline creation</h2>
-        <p>A view <a href="../../administration/ontologies/#views">attached to a property</a> in the dataspace's ontology renders a <span class="ac-btn in-primary ap-solid sz-md">Create</span> button in its header, so a view can double as an entry point for the data it lists. The class to construct is inferred from the attaching property: its <code>rdfs:range</code> for a forward <code>ldh:view</code>, its <code>rdfs:domain</code> for an inverse <code>ldh:inverseView</code>. A property whose range is not a named class — an <code>owl:unionOf</code> list, say — gets no button, because there is nothing to construct.</p>
+        <p>A view <a href="../../administration/ontologies/#views">attached to a property</a> in the dataspace's ontology renders a <span class="ac-btn in-primary ap-solid sz-md">Create</span> button in its header, so a view can double as an entry point for the data it lists. The class to construct is inferred from the attaching property: its <code>rdfs:range</code> for a forward <code>ldh:view</code>, its <code>rdfs:domain</code> for an inverse <code>ldh:inverseView</code>. A domain or range written as an <code>owl:unionOf</code> list counts as each of the classes it names: the view shows on the resources of all of them, and the class to construct is always a named class, never the class expression itself.</p>
+        <p>The button opens one form that makes two resources: the new document on top, with its container, title and description, and the new instance below it. Saving it creates the document with the instance in it; a title left empty takes the instance's label, and a save the server refuses shows the form again with everything typed into it and the violations beside it.</p>
         <p>Where the new instance is stored is not declared anywhere. LinkedDataHub works it out from the view's own results: a second query, derived from the view's <code>SELECT</code> pattern with <code>LIMIT</code>, <code>OFFSET</code> and <code>ORDER BY</code> removed, asks which containers hold the documents that describe the existing solutions. A view is a projection and its rows are its solutions, so creating a row means making a new solution appear in that projection — and the existing solutions already say where their descriptions live.</p>
         <ul>
-            <li><em>Exactly one container</em> — the button renders and targets it.</li>
-            <li><em>No container</em>, because the result set is empty — no button. There is nothing to generalise from, so the first instance of a kind is created through its container the usual way.</li>
-            <li><em>More than one container</em>, because the results span several — no button. Nothing in the data says where a new row belongs, and deciding by majority would be placement nobody stated.</li>
+            <li><em>Exactly one container</em> — the form opens with it filled in as the document's container.</li>
+            <li><em>No container</em>, because the result set is empty, as on a concept scheme with no concepts yet — the container field is an empty lookup for the reader to fill.</li>
+            <li><em>More than one container</em>, because the results span several — the field is empty as well. Nothing in the data says where a new row belongs, and deciding by majority would be placement nobody stated.</li>
         </ul>
-        <p>The question is put to the whole result set rather than to the page on screen, so the destination cannot depend on which page the reader happens to be looking at. The determined container is then checked for <code>acl:Write</code> access, which is why the button appears a moment after the rest of the view header; a forward view also writes the linking triple into the current document, so it needs write access there as well.</p>
+        <p>The question is put to the whole result set rather than to the page on screen, so the destination cannot depend on which page the reader happens to be looking at. A determined container is then checked for <code>acl:Write</code> access, which is why the button appears a moment after the rest of the view header; a forward view also writes the linking triple into the current document, so it needs write access there as well. The container can be changed in the form through its lookup, and a document with no container named is not sent.</p>
         <p>A view with <code>ldh:showWhenEmpty</code> set to <code>false</code> is hidden while its query returns no results — the
             <a href="https://github.com/AtomGraph/LinkedDataHub-Apps/blob/master/demo/northwind-traders/admin/model/ns.ttl" target="_blank">demo's property-attached views</a>
             use it so "Orders from this customer" only appears on customers that have orders.</p>
@@ -91,7 +96,7 @@ WHERE {
     </div>
     <div>
         <h2 id="faceted-search">Faceted search</h2>
-        <p>Views provide faceted search in the toolbar at the top of the view, filtering the result set. The toolbar renders one dropdown pill per facetable property; opening a pill loads that property's values together with their result counts, and checking a value filters the results. Applying or removing a filter restarts paging from the first page.</p>
+        <p>Views provide faceted search in the toolbar at the top of the view, filtering the result set. The toolbar renders one dropdown pill per facetable property; opening a pill loads that property's values together with their result counts, and checking a value filters the results. A property that ranges over strings gets a text input instead, which matches its values case-insensitively. Applying or removing a filter restarts paging from the first page.</p>
         <p>By default the facets are generic and inferred from the triple patterns of the SPARQL <code>SELECT</code> query used by the view. They can be <a href="../../stylesheets/#overriding-templates">customized using XSLT</a>.</p>
     </div>
     <div>

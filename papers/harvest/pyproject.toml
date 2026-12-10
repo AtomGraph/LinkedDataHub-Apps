@@ -1,0 +1,21 @@
+[project]
+name = "papers-harvest"
+version = "1.0.0"
+description = "Harvests papers from arXiv's OAI-PMH endpoint into the Papers dataspace"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = [
+    "web-algebra>=2.0.5",
+    "rdflib>=7.6,<8",
+    "mcp>=2.3,<3",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "lxml>=5.0.0",
+    "html5lib>=1.1",
+    "tqdm>=4.0.0",
+    "cryptography>=42",
+]
+
+# a script, not a package: `uv run harvest.py`
+[tool.uv]
+package = false

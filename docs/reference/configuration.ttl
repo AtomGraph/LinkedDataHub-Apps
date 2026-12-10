@@ -110,7 +110,19 @@ HOST=ec2-54-235-229-141.compute-1.amazonaws.com</pre>
             <dd>Host port mapped to the container's port <samp>8080</samp>, which redirects HTTP to HTTPS</dd>
             <dt><samp>HTTPS_PORT</samp></dt>
             <dd>Host HTTPS port, mapped to the container's port <samp>8443</samp></dd>
+            <dt><samp>HTTPS_CLIENT_CERT_PORT</samp></dt>
+            <dd>Host port of the listener on which client certificate authentication is always enabled, the one the <a href="../command-line-interface/#parameters">CLI's <code>--proxy</code></a> points at. Defaults to <samp>5443</samp>.</dd>
         </dl>
+        <p>Two more values are required, and Docker Compose refuses to start the stack without them. <samp>make secrets</samp>, which <samp>make up</samp> runs first, generates each
+            once and appends it to <samp>.env</samp>, keeping a value that is already there:</p>
+        <dl>
+            <dt><samp>PROXY_SECRET</samp></dt>
+            <dd>The secret nginx sends to the platform with every request. The platform accepts a forwarded client certificate only on a request that carries it, and its own requests
+                to the instance's URLs present it to be <a href="#nginx">exempted from rate limiting</a>.</dd>
+            <dt><samp>FUSEKI_ADMIN_PASSWORD</samp></dt>
+            <dd>Password of the <samp>admin</samp> user of <a href="#fuseki-admin-api">Fuseki's admin API</a>, which creates and removes datasets at runtime.</dd>
+        </dl>
+        <p>To choose either value yourself, set it in <samp>.env</samp> before the first <samp>make up</samp>, for example with <samp>openssl rand -hex 32</samp>.</p>
     </div>
     <div>
         <h2 id="service-configuration">Service configuration</h2>
@@ -118,6 +130,7 @@ HOST=ec2-54-235-229-141.compute-1.amazonaws.com</pre>
     </div>
     <div>
         <h2 id="linkeddatahub"><samp>linkeddatahub</samp> service</h2>
+        <p>The platform's JVM exits on an <code>OutOfMemoryError</code> and the service restarts <samp>on-failure</samp>, so a platform that ran out of memory comes back within seconds instead of staying up and answering nothing.</p>
         <div>
             <h3 id="secrets">Secrets</h3>
             <dl>
@@ -157,6 +170,8 @@ HOST=ec2-54-235-229-141.compute-1.amazonaws.com</pre>
                         </div>
                     </div>
                 </dd>
+                <dt><samp>SIGN_UP_CERT_VALIDITY</samp></dt>
+                <dd>Validity, in days, of the WebID certificates issued to agents that sign up (not the owner's). The Compose file sets <samp>180</samp>.</dd>
                 <dt><samp>WEBID_CACHE_EXPIRATION</samp></dt>
                 <dd>Expiration time (in seconds) of cached WebID profiles, bounding how long a revoked WebID stays authenticated. Defaults to <samp>86400</samp>.</dd>
                 <dt><samp>JWKS_CACHE_EXPIRATION</samp></dt>
@@ -174,11 +189,14 @@ HOST=ec2-54-235-229-141.compute-1.amazonaws.com</pre>
                 <dd>Username</dd>
                 <dt><samp>MAIL_PASSWORD</samp></dt>
                 <dd>Password (if required)</dd>
+                <dt><samp>NOTIFICATION_ADDRESS</samp></dt>
+                <dd>The sender of the emails the platform sends, such as sign-up and access request notifications, e.g. <samp>LinkedDataHub &lt;notifications@localhost&gt;</samp></dd>
             </dl>
         </div>
         <div>
             <h3 id="linked-data">Linked Data</h3>
-            <p><samp>ENABLE_LINKED_DATA_PROXY</samp> takes <samp>false</samp> to disable the <a href="../http-api/linked-data-proxy/#ld-proxy">Linked Data proxy</a>, which is enabled by default.</p>
+            <p><samp>ENABLE_LINKED_DATA_PROXY</samp> takes <samp>false</samp> to disable the <a href="../http-api/linked-data-proxy/#ld-proxy">Linked Data proxy</a>, which is enabled by default. With the proxy disabled, a <code>?uri=</code> that names anything other than one of the instance's own dataspaces is answered <samp>403 Forbidden</samp>, for browsers as well as for RDF clients.</p>
+            <p><samp>SERVICE_DELEGATION</samp> takes <samp>false</samp> to stop the platform marking a query's <code>SERVICE</code> calls with the agent that asked, which is on by default. The marker is read by the <a href="#fuseki">LinkedDataHub triplestore image</a>, which then calls another dataspace <a href="../http-api/sparql/#federation">on the agent's behalf</a>. Turn it off on a stock Fuseki or any other triplestore, which would pass the marker on to the target as it is.</p>
         </div>
         <div>
             <h3 id="assistant">Assistant</h3>
@@ -216,12 +234,10 @@ HOST=ec2-54-235-229-141.compute-1.amazonaws.com</pre>
         <div>
             <h3 id="proxy">Proxy</h3>
             <dl>
-                <dt><samp>LDHC_FRONTEND_PROXY</samp></dt>
-                <dd>Frontend proxy URL for HTTP requests (optional)</dd>
-                <dd>Configures a proxy server for the HTTP client infrastructure layer when making frontend requests</dd>
-                <dt><samp>LDHC_BACKEND_PROXY</samp></dt>
-                <dd>Backend proxy URL for SPARQL service access (optional)</dd>
-                <dd>Configures a proxy server for accessing SPARQL services and backend endpoints</dd>
+                <dt><samp>FRONTEND_PROXY</samp></dt>
+                <dd>URL of the cache in front of the platform, <samp>http://varnish-frontend:6060/</samp> in the default stack. The platform sends its cache invalidation requests there.</dd>
+                <dt><samp>BACKEND_PROXY_ADMIN</samp>, <samp>BACKEND_PROXY_END_USER</samp></dt>
+                <dd>URLs of the caches in front of the triplestore, <samp>http://varnish-admin/</samp> and <samp>http://varnish-end-user/</samp> in the default stack. The platform reaches the admin and end-user SPARQL services through them.</dd>
             </dl>
         </div>
         <div>
@@ -278,12 +294,41 @@ HOST=ec2-54-235-229-141.compute-1.amazonaws.com</pre>
             <dt><samp>VARNISH_SPARQL_STORAGE</samp></dt>
             <dd>Size of the store SPARQL results are kept in, in Varnish's size syntax. A result too large for it ends the fetch, and the triplestore abandons the query, so it also bounds what one runaway query costs. Defaults to <samp>64M</samp>.</dd>
         </dl>
+        <p>Each Varnish's main store is sized separately. A deployment that sets a <samp>mem_limit</samp> on a Varnish service keeps its main store, plus the SPARQL one and about 150M of Varnish's own, below that limit, or the kernel kills the cache when it fills:</p>
+        <dl>
+            <dt><samp>VARNISH_FRONTEND_STORAGE</samp></dt>
+            <dd>Main store of <samp>varnish-frontend</samp>. Defaults to <samp>3G</samp>.</dd>
+            <dt><samp>VARNISH_ADMIN_STORAGE</samp></dt>
+            <dd>Main store of <samp>varnish-admin</samp>. Defaults to <samp>1G</samp>.</dd>
+            <dt><samp>VARNISH_END_USER_STORAGE</samp></dt>
+            <dd>Main store of <samp>varnish-end-user</samp>. Defaults to <samp>3G</samp>.</dd>
+        </dl>
         <p><samp>varnish-frontend</samp> also <a href="../http-api/sparql/#caching">caches anonymous SPARQL queries</a> on their body, so the same query from different visitors reaches the platform once.</p>
     </div>
     <div>
         <h2 id="fuseki"><samp>fuseki</samp> service</h2>
-        <p>A single <a href="https://jena.apache.org/documentation/fuseki2/" target="_blank">Apache Jena Fuseki</a> server holds a TDB2 dataset for every dataspace role — an <samp>end-user</samp> and an <samp>admin</samp> dataset per dataspace — declared in <samp>config/fuseki/config.ttl</samp> and persisted under the <samp>fuseki/</samp> folder, one sub-folder per dataset. <samp>JAVA_OPTIONS</samp> carries the Java options of the Fuseki process, and is what sizes its heap.</p>
+        <p>A single <a href="https://jena.apache.org/documentation/fuseki2/" target="_blank">Apache Jena Fuseki</a> server holds a TDB2 dataset for every dataspace role — an <samp>end-user</samp> and an <samp>admin</samp> dataset per dataspace — declared in <samp>config/fuseki/config.ttl</samp> and persisted under the <samp>fuseki/</samp> folder, one sub-folder per dataset. <samp>JAVA_OPTIONS</samp> carries the Java options of the Fuseki process, and is what sizes its heap. A query that exhausts the heap ends the JVM, and the service restarts <samp>on-failure</samp>.</p>
         <p>Datasets are named after the dataspace origin with the deployment host dropped and the role appended — <samp>northwind-traders.demo.end-user</samp>, <samp>northwind-traders.demo.admin</samp> — so the names hold across development and production; the root dataspace's are plain <samp>end-user</samp> and <samp>admin</samp>. See the <a href="../dataspace/#services">dataspace reference</a> for the service declarations that bind a dataspace to its datasets.</p>
+        <p>The service runs the <samp>atomgraph/linkeddatahub-fuseki</samp> image, built and released with the platform: the generic Fuseki with LinkedDataHub's delegation module. A <code>SERVICE</code> call the platform marked with the asking agent is made with the secretary's certificate on that agent's behalf where the target asks for a client certificate, and anonymously anywhere else (see <a href="../http-api/sparql/#federation">federation</a>). The <samp>LDH_DELEGATION_*</samp> variables hand it the secretary's keystore, the server certificate it trusts and the route to this instance's own origins. A deployment on a stock Fuseki sets <a href="#linked-data"><samp>SERVICE_DELEGATION=false</samp></a>.</p>
+        <div>
+            <h3 id="fuseki-admin-api">Admin API</h3>
+            <p>Fuseki's admin API is on, so a dataset per dataspace can be made without editing <samp>config.ttl</samp> and restarting: <samp>POST /$/datasets</samp> creates a dataset and <samp>DELETE /$/datasets/&lt;name&gt;</samp> removes one. Both need HTTP Basic credentials, the user <samp>admin</samp> with the <a href="#compose-variables"><samp>FUSEKI_ADMIN_PASSWORD</samp></a>; every other Fuseki endpoint stays open on the stack's network as before. Fuseki is not published on the host, so the call is made from inside that network, for example from the <samp>linkeddatahub</samp> container. A created dataset lives under <samp>fuseki/run</samp> and is there again after a restart, served beside the ones <samp>config.ttl</samp> declares.</p>
+            <pre>docker compose exec linkeddatahub curl -u "admin:$FUSEKI_ADMIN_PASSWORD" \\
+  -d "dbName=inventory.end-user" -d "dbType=tdb2" 'http://fuseki:3030/$/datasets'</pre>
+        </div>
+        <div>
+            <h3 id="search-index">Search index</h3>
+            <p>The <a href="../user-interface/#left-sidebar">search box</a> asks a text index where the dataspace's service declares one, and runs a regular expression over every label where it does not. The end-user dataset in <samp>config/fuseki/config.ttl</samp> carries a <a href="https://jena.apache.org/documentation/query/text-query.html" target="_blank">jena-text</a> index over the label properties the search reads (<code>rdfs:label</code>, <code>dct:title</code>, <code>foaf:name</code>, <code>skos:prefLabel</code>, <code>schema:name</code> and the like), and <samp>config/system.trig</samp> declares it on the dataspace's service:</p>
+            <pre>&lt;urn:linkeddatahub:services/end-user&gt; a sd:Service ;
+    sd:propertyFeature &lt;http://jena.apache.org/text#query&gt; ;
+    sd:endpoint &lt;http://fuseki:3030/end-user/&gt; .</pre>
+            <p>The index follows every write made through Fuseki. A bulk load with <samp>tdb2.tdbloader</samp> writes past it, so it is followed by <samp>make reindex</samp>, which rebuilds the index of the <samp>end-user</samp> dataset from its data (<samp>make reindex DATASET=&lt;name&gt;</samp> for another); <samp>make load</samp> runs it. To add the index to an instance set up before LinkedDataHub 6.6, copy the text dataset declaration from the default <samp>config/fuseki/config.ttl</samp> and the <code>sd:propertyFeature</code> line from <samp>config/system.trig</samp>, restart, and run <samp>make reindex</samp>.</p>
+        </div>
+    </div>
+    <div>
+        <h2 id="class-stats"><samp>class-stats</samp> service</h2>
+        <p>Counts the instances per class of every dataset whose files changed since its last count, into the statistics each dataspace's <a href="../http-api/system-endpoints/#void"><samp>/.well-known/void</samp></a> serves. It runs to completion before <samp>fuseki</samp> opens the datasets, with no query timeout, so a large store is counted whole; a restart without writes skips every dataset. The platform keeps the counts current as documents are written, and this service repairs what went past it, such as a bulk load or an update sent straight to Fuseki.</p>
+        <p>The service runs from the <samp>atomgraph/linkeddatahub-fuseki</samp> image, which carries its script and SPARQL update. A deployment with its own compose file adds the service, makes <samp>fuseki</samp> depend on it, and pins that image for both.</p>
     </div>
     <div>
         <h2 id="egress"><samp>egress</samp> service</h2>
@@ -335,22 +380,21 @@ HOST=ec2-54-235-229-141.compute-1.amazonaws.com</pre>
     </div>
     <div>
         <h2 id="nginx"><samp>nginx</samp> service</h2>
+        <p>The nginx configuration is inlined in <samp>docker-compose.yml</samp>, and Docker Compose interpolates these variables into it from <samp>.env</samp>:</p>
         <dl>
-            <dt><samp>SERVER_CERT_FILE</samp></dt>
-            <dd>Location of the server's SSL certificate. Defaults to <samp>/etc/nginx/ssl/server.crt</samp>.</dd>
-            <dt><samp>SERVER_KEY_FILE</samp></dt>
-            <dd>Location of the server's SSL certificate's key. Defaults to <samp>/etc/nginx/ssl/server.key</samp>.</dd>
-            <dt><samp>SSL_VERIFY_CLIENT</samp></dt>
-            <dd><samp>optional_no_ca</samp> to enable TLS client certificate authentication on the <a href="#compose-variables"><samp>$HTTPS_PORT</samp></a> port; <samp>off</samp> to disable it, which also disables LinkedDataHub's <a href="../../get-started/get-an-account/">WebID-TLS authentication method</a>.</dd>
-            <dd>Disabling can be used to avoid the certificate prompt in the browser in end-user facing dataspaces. The client certificate authentication is still available on port 5443.</dd>
-            <dt><samp>MAX_BODY_SIZE</samp></dt>
-            <dd>Maximum allowed request body size (<samp>linkeddatahub</samp> has a separate setting for this). Defaults to <samp>2097152</samp>.</dd>
+            <dt><samp>NGINX_SSL_VERIFY_CLIENT</samp></dt>
+            <dd><samp>optional_no_ca</samp>, the default, enables TLS client certificate authentication on the <a href="#compose-variables"><samp>HTTPS_PORT</samp></a> port; <samp>off</samp> disables it there, and with it LinkedDataHub's <a href="../../get-started/get-an-account/">WebID-TLS authentication method</a> on that port.</dd>
+            <dd>Disabling it avoids the certificate prompt in the browser on end-user facing dataspaces. Client certificate authentication stays available on the <a href="#compose-variables"><samp>HTTPS_CLIENT_CERT_PORT</samp></a> port.</dd>
+            <dt><samp>NGINX_UPSTREAM_SERVER</samp></dt>
+            <dd>The server nginx forwards to. Defaults to <samp>varnish-frontend:6060</samp>.</dd>
         </dl>
-        <p>By default nginx is configured to guard against DoS by limiting the rate of requests per second, which can be necessary on a public instance. The limiting can be disabled in the nginx configuration inlined in <samp>docker-compose.yml</samp>
+        <p>nginx limits a request body to <a href="#http"><samp>MAX_UPLOAD_LENGTH</samp></a> when that is set and to <samp>MAX_CONTENT_LENGTH</samp> otherwise, so the limit is set once for both services.</p>
+        <p>nginx guards against DoS by limiting the rate of requests per client address, which can be necessary on a public instance. A page is many requests at once, so its burst is queued and paced; only a sustained flood is answered <samp>429 Too Many Requests</samp>, and the user interface retries a request answered that way. The platform's requests to the instance's own URLs are exempt: they carry the <a href="#compose-variables"><samp>PROXY_SECRET</samp></a> in a <code>Rate-Limit-Exempt</code> header, which nginx reads and does not pass on. The limiting can be disabled in the configuration inlined in <samp>docker-compose.yml</samp>
             by commenting out all lines starting with <samp>limit_req</samp> and <samp>limit_conn</samp> using <samp>#</samp>.</p>
         <div>
             <h3 id="sparql-limits">SPARQL endpoint limits</h3>
-            <p>An external client's request to a dataspace's <a href="../http-api/sparql/"><samp>/sparql</samp></a> is capped by concurrency as well as by rate, since a few heavy queries in flight at once can exhaust the triplestore's memory however slowly they arrive. A request beyond any of the limits is answered with <samp>429 Too Many Requests</samp>. Other paths, and callers from private (RFC 1918) addresses such as the platform itself, are not counted.</p>
+            <p>A request to a dataspace's <a href="../http-api/sparql/"><samp>/sparql</samp></a> is capped by concurrency as well as by rate, since a few heavy queries in flight at once can exhaust the triplestore's memory however slowly they arrive. A request beyond any of the limits is answered with <samp>429 Too Many Requests</samp>. Other paths and the platform's own requests are not counted.</p>
+            <p>The limits come in two tiers. An external client, such as a script or another site, gets the strict one:</p>
             <dl>
                 <dt><samp>NGINX_SPARQL_CONN_PER_CLIENT</samp></dt>
                 <dd>Maximum <samp>/sparql</samp> requests in flight per client. Defaults to <samp>2</samp>.</dd>
@@ -359,20 +403,34 @@ HOST=ec2-54-235-229-141.compute-1.amazonaws.com</pre>
                 <dt><samp>NGINX_SPARQL_RATE</samp></dt>
                 <dd>Request rate per client, with a burst of 10. Defaults to <samp>2r/s</samp>.</dd>
             </dl>
+            <p>LinkedDataHub's own user interface, recognised by the <code>Sec-Fetch-Site: same-origin</code> header a browser sets on a page's requests, gets a higher one, since a rich page sends dozens of queries as it renders:</p>
+            <dl>
+                <dt><samp>NGINX_SPARQL_UI_CONN_PER_CLIENT</samp></dt>
+                <dd>Maximum <samp>/sparql</samp> requests in flight per browser. Defaults to <samp>8</samp>.</dd>
+                <dt><samp>NGINX_SPARQL_UI_CONN_TOTAL</samp></dt>
+                <dd>Maximum <samp>/sparql</samp> requests in flight across all browsers, which is what bounds the triplestore's load. Defaults to <samp>32</samp>.</dd>
+                <dt><samp>NGINX_SPARQL_UI_RATE</samp></dt>
+                <dd>Request rate per browser, with a burst of 60. Defaults to <samp>10r/s</samp>.</dd>
+            </dl>
+            <p>A non-browser client can send the header and claim the higher tier, so the tiers shape load and are no security boundary.</p>
         </div>
         <div>
             <h3 id="server-certs">Server certificates</h3>
-            <p>The certificates generated by the <samp>server-cert-gen.sh</samp> script are self-signed and therefore are shown as
-                <samp>not secure</samp> in web browsers. On a local machine this should not be a problem; on public/production servers use
-                <a href="https://letsencrypt.org/" target="_blank">LetsEncrypt</a> certificates instead. They can be mounted into nginx as follows:</p>
-            <pre>services:
-  nginx:
-    environment:
-      - SERVER_CERT_FILE=/etc/letsencrypt/live/kgdev.net/fullchain.pem
-      - SERVER_KEY_FILE=/etc/letsencrypt/live/kgdev.net/privkey.pem
-    volumes:
-      - /etc/letsencrypt:/etc/letsencrypt</pre>
-            <p><a href="#http"><samp>SELF_SIGNED_CERT</samp></a> should be set to <samp>false</samp> in this case.</p>
+            <p>nginx serves the certificate <samp>ssl/server/server.crt</samp> with the key <samp>ssl/server/server.key</samp>. The pair generated by the <samp>server-cert-gen.sh</samp> script is self-signed and names the host and every subdomain of it (<samp>*.HOST</samp>), so the <code>admin.</code> origin and every other dataspace's origin pass name checks. Browsers show a self-signed certificate as
+                <samp>not secure</samp>. On a local machine this should not be a problem; on a public/production server install a
+                <a href="https://letsencrypt.org/" target="_blank">LetsEncrypt</a> certificate as those same two files. The certificate has to name every dataspace origin the instance serves, the <code>admin.</code> ones included:</p>
+            <pre>docker compose stop nginx   # certbot's standalone challenge needs port 80
+
+sudo docker run --rm -p 80:80 \\
+    -v /etc/letsencrypt:/etc/letsencrypt -v /var/lib/letsencrypt:/var/lib/letsencrypt \\
+    certbot/certbot certonly --standalone --non-interactive --keep-until-expiring \\
+    --agree-tos -m you@example.org -d example.org -d admin.example.org
+
+sudo cp /etc/letsencrypt/live/example.org/fullchain.pem ssl/server/server.crt
+sudo cp /etc/letsencrypt/live/example.org/privkey.pem ssl/server/server.key
+
+docker compose start nginx</pre>
+            <p>The same steps renew the certificate. Nothing in the Compose files changes: nginx and the other services that trust the server certificate read it from <samp>ssl/server</samp>. Set <a href="#http"><samp>SELF_SIGNED_CERT</samp></a> to <samp>false</samp> on the <samp>linkeddatahub</samp> service in this case.</p>
         </div>
     </div>
 </div>"""^^rdf:XMLLiteral .

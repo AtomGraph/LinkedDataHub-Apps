@@ -33,6 +33,22 @@
                     <td>In-memory namespace ontology as well as its SPARQL endpoint</td>
                 </tr>
                 <tr>
+                    <th scope="row"><samp>sparql</samp></th>
+                    <td>The dataspace's <a href="../sparql/">SPARQL endpoint</a></td>
+                </tr>
+                <tr>
+                    <th id="void" scope="row"><samp>.well-known/void</samp></th>
+                    <td>The dataspace's <a href="https://www.w3.org/TR/void/" target="_blank">VoID</a> description: its dataset (<samp>#dataset</samp>), the SPARQL endpoint it is queried at, and its instances per class as <code>void:classPartition</code>s with their <code>void:entities</code> counts. The platform keeps the counts current as documents are written, and the <a href="../../configuration/#class-stats"><samp>class-stats</samp></a> service recounts a changed store before the triplestore starts. Every response links to the dataset with <code>rel="http://rdfs.org/ns/void#inDataset"</code>. Like <samp>context</samp>, it answers a SPARQL query over itself, which is how the sidebar's class list finds the largest classes. Readable by whoever may query the endpoint</td>
+                </tr>
+                <tr>
+                    <th scope="row"><samp>AGENTS.md</samp></th>
+                    <td>The guide for AI agents working with the dataspace over the HTTP API, as Markdown (see <a href="../../../get-started/agents/">agents</a>)</td>
+                </tr>
+                <tr>
+                    <th scope="row"><samp>uploads/{sha1}</samp></th>
+                    <td>An <a href="../../../user-guide/upload-file/">uploaded file</a>, named by the SHA1 digest of its content, which is also its entity tag. It is served with the media type it was first uploaded with, and is readable by whoever may read a document it was uploaded into</td>
+                </tr>
+                <tr>
                     <th scope="row"><samp>sitemap.xml</samp></th>
                     <td>The dataspace's public documents, in the <a href="https://www.sitemaps.org/protocol.html" target="_blank">sitemaps protocol</a>: queried on request from the public read rules of the dataspace's own admin service, so an origin lists only its own documents. Past 50,000 documents it is a sitemap index over <samp>sitemap.xml?bucket=…</samp> pages, which group the documents by the MD5 prefix of their URI. Served only when <a href="../../configuration/#sitemap"><samp>ENABLE_SITEMAP</samp></a> is on; an end-user dataspace with nothing public has none, and neither does an admin dataspace</td>
                 </tr>
@@ -42,11 +58,11 @@
                 </tr>
                 <tr>
                     <th scope="row"><samp>context</samp></th>
-                    <td>The public description of every dataspace of the instance: its type, title, origin, ontology and stylesheet, and the <code>lds:admin</code> base URI of each end-user dataspace (see <a href="../../dataspace/#context">dataspace context</a>). Readable by anyone; it never contains service endpoints or credentials</td>
+                    <td>The public description of every dataspace of the instance: its type, title, origin, ontology and stylesheet, and the <code>lds:admin</code> base URI of each end-user dataspace (see <a href="../../dataspace/#context">dataspace context</a>). Readable by anyone; it never contains service endpoints or credentials. It also answers SPARQL queries over itself (<code>GET</code> with <code>query</code>, or <code>POST</code>); an update is answered <samp>405 Method Not Allowed</samp></td>
                 </tr>
                 <tr>
                     <th scope="row"><samp>settings</samp></th>
-                    <td>The dataspace's own description in the dataspace configuration. <code>PATCH</code> with a SPARQL update edits it — this is how <a href="../../administration/packages/">packages</a> are installed and uninstalled. The update takes the same forms as a <a href="../documents/#patch-example">document <code>PATCH</code></a>, and is held to the same <a href="../documents/#preconditions">conditional write</a> terms: it quotes the settings' <code>ETag</code> in <code>If-Match</code> or is answered <samp>428 Precondition Required</samp>, a stale tag is answered <samp>412 Precondition Failed</samp>, and a successful update answers <samp>204 No Content</samp> with the new <code>ETag</code>. Editing is restricted to end-user dataspaces: a <code>PATCH</code> on an admin dataspace's settings answers <samp>422 Unprocessable Entity</samp></td>
+                    <td>The dataspace's own description in the dataspace configuration. <code>PATCH</code> with a SPARQL update edits it — this is how <a href="../../administration/packages/">packages</a> are installed and uninstalled. The update takes the same forms as a <a href="../documents/#patch-example">document <code>PATCH</code></a>, and is held to the same <a href="../documents/#preconditions">conditional write</a> terms: it quotes the settings' <code>ETag</code> in <code>If-Match</code> or is answered <samp>428 Precondition Required</samp>, a stale tag is answered <samp>412 Precondition Failed</samp>, and a successful update answers <samp>204 No Content</samp> with the new <code>ETag</code>. Editing is restricted to end-user dataspaces: a <code>PATCH</code> on an admin dataspace's settings answers <samp>422 Unprocessable Entity</samp>, and so does an update that would change the dataspace's <code>lds:origin</code>, <code>lds:service</code> or <code>lds:versioningRepository</code>, which only the configuration files set</td>
                 </tr>
             </tbody>
             <tbody>
@@ -63,7 +79,7 @@
                 </tr>
                 <tr>
                     <th scope="row"><samp>sign%20up</samp></th>
-                    <td>WebID-TLS agent signup</td>
+                    <td>WebID-TLS agent signup. Agents are created in the root dataspace's administration dataspace only: sign-up on any other one redirects there with <samp>303 See Other</samp></td>
                 </tr>
                 <tr>
                     <th scope="row"><samp>oauth2/login/google</samp></th>

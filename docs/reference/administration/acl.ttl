@@ -49,6 +49,11 @@
         <h2 id="agents">Agents</h2>
         <p>An agent is a person or a piece of software, identified by a WebID, that can be authorized to have certain <a href="#access-modes">modes
             of access</a> to certain dataspaces.</p>
+        <p>Agents are created in one place: the administration dataspace of the instance's root dataspace, the one that holds the secretary's WebID. Sign-up on any other
+            dataspace redirects there, and a first OAuth login on any dataspace creates the account and the agent there. An agent's URI therefore outlives every other
+            dataspace, and the same agent is recognised on all dataspaces of the instance, whether it authenticates with a WebID certificate or an OAuth login.
+            Each dataspace still decides in its own administration dataspace what that agent may do.</p>
+        <p>A first OAuth login is linked to an existing agent with the same email address only when the provider has verified the address.</p>
     </div>
     <div>
         <h2 id="groups">Groups</h2>
@@ -80,6 +85,13 @@
             no authorization overrides another.</p>
         <p>An authorization counts only in its own document, the one whose <code>foaf:primaryTopic</code> it is, and a group's members count
             only in the group's own document.</p>
+        <p>The same authorizations decide beyond the documents themselves:</p>
+        <ul>
+            <li>A query to the <a href="../../http-api/sparql/#access-control">SPARQL endpoint</a> reads only the documents the agent may read, each checked as its <code>GET</code> is.</li>
+            <li>An <a href="../../../user-guide/upload-file/">uploaded file</a> is readable by whoever may read a document it was uploaded into.</li>
+            <li>A <a href="../../dataspace/#mounts">mounted</a> URI is authorized by its own URI, so an authorization names the mount point, or a URI beneath it.</li>
+            <li>A <code>SERVICE</code> call from one dataspace to another is made <a href="../../http-api/sparql/#federation">on the asking agent's behalf</a>, so the target's authorizations decide.</li>
+        </ul>
         <p>To use the <a href="../../dataspace/#admin">administration dataspace</a>, an <a href="#agents">agent</a> needs access to its
             documents like to any others. By default the <a href="#groups">owners group</a> has it.</p>
         <p>The default authorizations for groups and their respective access modes:</p>
