@@ -714,7 +714,7 @@
         </div>
         <div>
             <h3 id="javascript">JavaScript</h3>
-            <p>The script links are emitted by the <code>xhtml:Script</code> XSLT template mode. It loads <samp>functions.js</samp>, the Saxon-JS 3 runtime together with the compiled client stylesheet (when client-side rendering is enabled), and feature-specific libraries: the YASQE SPARQL editor, the SPARQL builder, OpenLayers for maps, Google Charts for charts, and three.js with 3d-force-graph for the 3D graph mode.</p>
+            <p>The script links are emitted by the <code>xhtml:Script</code> XSLT template mode. It loads <samp>functions.js</samp>, the Saxon-JS 3 runtime together with the compiled client stylesheet (when client-side rendering is enabled), and feature-specific libraries: the YASQE 4 SPARQL editor, the <a href="https://github.com/comunica/traqula" target="_blank">Traqula</a> SPARQL parser and generator, with which the stylesheets read and rewrite queries as an AST, OpenLayers for maps, Google Charts for charts, and three.js with 3d-force-graph for the 3D graph mode.</p>
             <p>LinkedDataHub only uses JavaScript for the functionality that cannot be achieved using client-side XSLT.</p>
         </div>
     </div>

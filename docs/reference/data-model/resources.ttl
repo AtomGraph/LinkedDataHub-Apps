@@ -178,7 +178,8 @@ ORDER BY ?categoryName''' .</pre>
             </table>
         </div>
         <p>The default chart type is the table. Other chart types might not apply to all result data; for example, a
-        scatter chart needs numeric or datetime values for both category and series.</p>
+        scatter chart needs numeric or datetime values for both category and series. A table shows every variable its query selects, or every property
+        its graph's resources carry, and a <code>SELECT</code> chart drawn as a table pages its rows with the same pager a <a href="../views/">view</a> has.</p>
         <p>A complete chart is a chain of three resources — the query, the chart description, and an
             <a href="../blocks/#object-blocks">object block</a> that places it on a document:</p>
         <pre>&lt;#category-revenue-query&gt; a sp:Select ;
@@ -216,6 +217,21 @@ ORDER BY DESC(?revenue)''' .
         <p>Multiple <code>ldh:seriesVarName</code> values (<samp>ldh add result-set-chart</samp> takes <code>--series-var-name</code> once per series) plot one series per named result variable, in the order the query's <code>SELECT</code> projects them — see the
             <a href="https://github.com/AtomGraph/LinkedDataHub-Apps/blob/master/demo/northwind-traders/orders.ttl" target="_blank">demo's revenue-by-carrier chart</a>,
             which pivots three carriers into three series with conditional aggregation.</p>
+    </div>
+    <div>
+        <h2 id="services">Services</h2>
+        <p>A service describes a SPARQL endpoint a <a href="#queries">query</a> can name with <code>ldh:service</code>, so that the query, and any view or chart over it, runs there instead of on the dataspace's own service:</p>
+        <pre>&lt;#wikidata&gt; a sd:Service ;
+    dct:title "Wikidata" ;
+    sd:endpoint &lt;https://query.wikidata.org/sparql&gt; ;
+    sd:supportedLanguage sd:SPARQL11Query .</pre>
+        <p>By default the resources a service's results name are taken to be Linked Data: a link to one dereferences its URI, through the <a href="../../http-api/linked-data-proxy/">Linked Data proxy</a> when it is external. Many endpoints name resources that have no documents, though. Such a service says so with <code>ldh:dereferenceable false</code> (<samp>ldh add generic-service --not-dereferenceable</samp>):</p>
+        <pre>&lt;#catalogue&gt; a sd:Service ;
+    dct:title "Product catalogue" ;
+    sd:endpoint &lt;https://catalogue.example.org/sparql&gt; ;
+    sd:supportedLanguage sd:SPARQL11Query ;
+    ldh:dereferenceable false .</pre>
+        <p>A view or a query block over that service then links each resource to a <code>DESCRIBE</code> of it on the service's endpoint, and the page that opens links what it shows the same way, so the data can be browsed without leaving the service. The link carries the service as its <code>service</code> parameter.</p>
     </div>
     <div>
         <h2 id="views">Views</h2>

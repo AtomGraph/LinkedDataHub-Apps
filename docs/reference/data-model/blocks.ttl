@@ -24,6 +24,7 @@
     <div>
         <h2 id="xhtml-blocks">XHTML blocks</h2>
         <p>An XHTML block is a fragment of XHTML, stored as a <a href="https://www.w3.org/TR/xml-c14n11/" target="_blank">canonical XML</a> literal (<code>rdf:XMLLiteral</code>) in the RDF document. It is edited in place using the rich-text editor, which also supports <a href="../../../user-guide/edit-content/">RDFa annotations</a>.</p>
+        <p>The literal is rendered without anything that would run on the page: scripts, event handler attributes, a frame's <code>srcdoc</code>, and <code>javascript:</code>, <code>vbscript:</code> and non-image <code>data:</code> URLs are left out, wherever the literal came from — the editor, an import, a write through the HTTP API or a document read through the <a href="../../http-api/linked-data-proxy/">Linked Data proxy</a>.</p>
         <div>
             <h3 id="xhtml-rdf-serialization">RDF serialization</h3>
             <pre>@prefix ldh: &lt;https://w3id.org/atomgraph/linkeddatahub#&gt; .

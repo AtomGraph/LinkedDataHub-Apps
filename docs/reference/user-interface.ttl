@@ -48,7 +48,8 @@
         <img alt="The action bar with the Create dropdown, breadcrumbs, timestamp, and the Actions, layout mode and export dropdowns" src="/uploads/3b79bd17b5f2745b3fe0df9415b1e38ef6d6c740"></img>
         <p>The action bar below the navigation bar groups the controls of the current document into three zones.</p>
         <p>On the left, the <span class="ac-btn in-primary ap-solid sz-md">Create <span aria-hidden="true" class="msi caret">expand_more</span></span> dropdown opens a dialog through which
-        child <a href="../data-model/documents/">documents</a> can be created; it appears on <a href="../data-model/documents/#containers">containers</a> for users with write access. To add resources or content blocks inside the current document, use the
+        child <a href="../data-model/documents/">documents</a> can be created; it appears on <a href="../data-model/documents/#containers">containers</a> for users with write access. The form's container (for an item) or parent (for a container) field is
+        prefilled with the current page and can be changed through a lookup. To add resources or content blocks inside the current document, use the
         <a href="#creation-bar">creation bar</a> instead.</p>
         <p>In the middle, the <dfn>breadcrumb bar</dfn> shows the path leading from the current document up the parent/child hierarchy to the
         root container, where the current document is always the last breadcrumb. The user can always
@@ -56,23 +57,23 @@
         type of its document (<a href="../data-model/documents/#containers">container</a> or <a href="../data-model/documents/#items">item</a>); external resources carry a link icon.
         Beside them sits the document's last-modified timestamp, when it has one — and in dataspaces with <a href="../versioning/">versioning</a> enabled, clicking it opens the
         <a href="../../user-guide/version-history/">version history</a> dialog, which lists the document's versions with the agents that authored them.</p>
-        <p>On the right, the <span class="ac-btn in-neutral ap-outline sz-md">Actions</span> dropdown collects the actions on the current document: <samp>Edit</samp>, <samp>Access</samp>, <samp>Save as</samp> and <samp>Delete</samp>. It appears for authenticated users, and the actions that modify the document are enabled only with write access. The same menu carries the data-generating actions for users with append access — <samp>Generate containers</samp> on end-user dataspaces, <samp>Import ontology</samp> on administration dataspaces. Beside it sit the <a href="#layout-modes">layout mode</a> selector and the export dropdown, which downloads the current document in the chosen RDF serialization: RDF/XML, Turtle or JSON-LD.</p>
+        <p>On the right, the <span class="ac-btn in-neutral ap-outline sz-md">Actions</span> dropdown collects the actions on the current document: <samp>Edit</samp>, <samp>Access</samp>, <samp>Save as</samp> and <samp>Delete</samp>. It appears for authenticated users, and the actions that modify the document are enabled only with write access. <samp>Delete</samp> asks for confirmation in a dialog, which also explains a refusal, such as that of a container that still has documents. The same menu carries the data-generating actions for users with append access — <samp>Generate containers</samp> on end-user dataspaces, <samp>Import ontology</samp> on administration dataspaces. Beside it sit the <a href="#layout-modes">layout mode</a> selector and the export dropdown, which downloads the current document in the chosen RDF serialization: RDF/XML, Turtle or JSON-LD.</p>
     </div>
     <div>
         <h2 id="left-sidebar">Left sidebar</h2>
-        <p>The left sidebar is the main way to navigate your data. At the top, the <dfn>search box</dfn> finds resources within the current dataspace that have the specified keyword in their titles, descriptions etc.; results are shown in a dropdown list. Below the search box, the sidebar offers complementary ways to browse the dataspace — by document hierarchy, by class, and through a few other data-driven views.</p>
+        <p>The left sidebar is the main way to navigate your data. At the top, the <dfn>search box</dfn> finds resources within the current dataspace that have the specified keyword in their labels (titles, names and the like); results are shown in a dropdown list. Where the dataspace's service declares a <a href="../configuration/#search-index">text index</a>, as the default one does, the search asks the index; elsewhere it matches the labels with a regular expression, which is slower on a large dataspace. Below the search box, the sidebar offers complementary ways to browse the dataspace — by document hierarchy, by class, and through a few other data-driven views.</p>
         <p>The sidebar slides out over the page when the mouse is moved to the left edge of the screen and hides again when the mouse leaves it.</p>
         <h3 id="document-hierarchy">Document hierarchy navigation</h3>
         <p>The document tree shows the document hierarchy of the dataspace. Clicking a container expands it to show its children.</p>
         <h3 id="class-navigation">Class-based navigation</h3>
         <img alt="The left sidebar Classes list on the Northwind dataspace, with instance counts (Order, Product, Person, ...)" src="/uploads/5498f91d99e5589af5d81088b8576dac265dea3c"></img>
-        <p>In addition to browsing by document hierarchy, you can navigate your data by class. The <dfn>Classes</dfn> list shows the classes (<code>rdf:type</code> values) that actually occur in the dataspace, each labeled with the number of its instances and ordered with the most-used classes first. Clicking a class opens a dialog listing all instances of that class across the dataspace.</p>
+        <p>In addition to browsing by document hierarchy, you can navigate your data by class. The <dfn>Classes</dfn> list shows the classes (<code>rdf:type</code> values) that actually occur in the dataspace, each labeled with the number of its instances and ordered with the most-used classes first. The counts come from the dataspace's <a href="../http-api/system-endpoints/#void">VoID description</a>, which the platform keeps current as documents are written, so the list costs the same on a large dataspace as on a small one. For a store that links no such description, such as a remote dataspace on another platform, the list shows ten classes that have instances, without counts. Clicking a class opens a dialog listing all instances of that class across the dataspace.</p>
         <p>Class-based navigation is particularly useful when:</p>
         <ul>
             <li>You want to see all instances of a particular type across your entire dataspace</li>
             <li>You need to browse data organized by domain concepts rather than container structure</li>
         </ul>
-        <p>Because the list is derived from the data itself, it reflects whatever types are present — you do not need to define an ontology or class hierarchy. It also respects your <a href="../administration/acl/">access control</a> settings: you only see classes and instances you are authorized to access.</p>
+        <p>Because the list is derived from the data itself, it reflects whatever types are present — you do not need to define an ontology or class hierarchy. The instances a class lists are queried through the dataspace's <a href="../http-api/sparql/#access-control">SPARQL endpoint</a>, so you only see those you are authorized to read; the counts beside the classes are totals, taken regardless of the reader's access.</p>
         <h3 id="other-views">Other views</h3>
         <p>Below the classes, the sidebar provides two additional data-driven views of the dataspace:</p>
         <dl>
@@ -131,6 +132,10 @@
             A sticky tab bar appears at the top of the page once the first external tab is opened.</p>
         <p>Each tab keeps its own content pane, and modal dialogs (such as creation and edit forms) are scoped to the active tab pane. Switching between tabs is cached, so
             returning to a previously opened tab does not re-fetch it. Closing a tab removes its pane and falls back to the base document's tab.</p>
+    </div>
+    <div>
+        <h2 id="printing">Printing</h2>
+        <p>Printing a document from the browser prints its content alone: the navigation, the action bar, the sidebar and the block controls are left out, tables and charts are printed in full, and a page number takes the place of the browser's header and footer.</p>
     </div>
     <div>
         <h2 id="languages">Languages</h2>

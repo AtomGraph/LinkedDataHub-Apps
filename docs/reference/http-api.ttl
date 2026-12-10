@@ -41,6 +41,10 @@
             <li>the user is authenticated but the associated agent does not have an authorization to <a href="../data-model/documents/#management">perform the action</a> on the
                 requested document</li>
         </ul>
+        <p>A query to the <a href="sparql/#access-control">SPARQL endpoint</a> is held to the same rules graph by graph: it reads only the documents the agent may read.</p>
+        <p>A write sent by a browser must come from the dataspace's own origin. A <code>POST</code>, <code>PUT</code>, <code>PATCH</code> or <code>DELETE</code> whose <code>Origin</code>
+            header names another origin than the dataspace's is answered <code>403 Forbidden</code>, since a browser presents the agent's client certificate to a request made by any site.
+            Requests without an <code>Origin</code> header, such as those of the <a href="../command-line-interface/">CLI</a>, are unaffected.</p>
     </div>
     <div>
         <h2 id="con-neg">Content negotiation</h2>
@@ -112,6 +116,9 @@ ETag: "1e635b4-ntriples"
     http:sc sc:Forbidden ;
     http:statusCodeValue "403"^^xsd:long
 ] .</pre>
+        <p>A write refused with <code>422 Unprocessable Entity</code> is described the same way, with the reason as its <code>dct:title</code>; a
+            <a href="../administration/ontologies/#constraints">constraint</a> violation describes the violating resources as well. A failure of the triplestore behind the
+            platform is answered <code>502 Bad Gateway</code>, or <code>504 Gateway Timeout</code> when it did not answer in time, with the upstream message in the description.</p>
     </div>
     <div>
         <h2 id="hypermedia">Hypermedia</h2>
@@ -130,6 +137,14 @@ ETag: "1e635b4-ntriples"
                 <tr>
                     <th scope="row"><code>http://www.w3.org/ns/sparql-service-description#endpoint</code></th>
                     <td>The dataspace's SPARQL endpoint</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>http://www.w3.org/ns/sparql-service-description#propertyFeature</code></th>
+                    <td>One link per property function the endpoint supports, as the dataspace's service declares them. The search box asks the <a href="../configuration/#search-index">text index</a> when <code>http://jena.apache.org/text#query</code> is among them</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>http://rdfs.org/ns/void#inDataset</code></th>
+                    <td>The dataset the endpoint serves, described in VoID at <a href="system-endpoints/#void"><samp>/.well-known/void</samp></a></td>
                 </tr>
                 <tr>
                     <th scope="row"><code>https://w3id.org/atomgraph/linkeddatahub/dataspaces#dataspace</code></th>
@@ -173,8 +188,10 @@ ETag: "1e635b4-ntriples"
             Anonymous <a href="sparql/#caching">SPARQL queries</a> are cached too, on their body.</p>
         <p>LinkedDataHub sends <code>ETag</code> response headers derived from a digest of the document's URL and its RDF content. Every representation (HTML, RDF/XML, Turtle, etc.) gets a distinct <code>ETag</code> value, and language-negotiated HTML representations factor the accepted languages into the tag. Treat the value as opaque: it is a validator to quote back in a <a href="documents/#preconditions">conditional request</a>, and nothing about the document can be read from it.</p>
         <p>HTML responses carry a <code>Content-Language</code> negotiated against the languages the UI ships with, and advertise <code>Vary: Accept-Language</code> so shared caches keep the renderings apart.</p>
-        <p>Caching of LinkedDataHub responses can be enabled on the nginx HTTP proxy server by uncommenting the <code>add_header Cache-Control</code> directives in the <samp>platform/nginx.conf.template</samp> file.
-            Caching of <samp>/uploads/</samp> and <samp>/static/</samp> namespaces is enabled by default.</p>
+        <p>Responses to authenticated agents are <code>Cache-Control: private</code>, so no shared cache stores them. A write or a change of an authorization evicts the cached responses it affects,
+            anonymous SPARQL results included, and documents are revalidated.</p>
+        <p>The <samp>/static/</samp> namespace is served with a public, immutable <code>Cache-Control</code>, and <samp>/uploads/</samp> with a private one, since uploads are access-controlled.
+            Both are set in the nginx configuration inlined in <samp>docker-compose.yml</samp>.</p>
     </div>
 </div>"""^^rdf:XMLLiteral ;
         rdfs:seeAlso <https://www.w3.org/TR/sparql11-http-rdf-update/> .

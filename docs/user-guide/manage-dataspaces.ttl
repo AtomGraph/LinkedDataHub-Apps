@@ -29,9 +29,11 @@
             <p>To create a new dataspace:</p>
             <ol>
                 <li>Add an <code>lds:Dataspace</code> for the end-user dataspace and one for its administration dataspace to <samp>config/dataspaces.trig</samp>, each with its origin, ontology and stylesheet, following the default dataspace as a template</li>
-                <li>Declare an <samp>end-user</samp> and an <samp>admin</samp> dataset for the dataspace in <samp>config/fuseki/config.ttl</samp>, named after its origin (deployment host dropped, role appended)</li>
+                <li>Declare an <samp>end-user</samp> and an <samp>admin</samp> dataset for the dataspace in <samp>config/fuseki/config.ttl</samp>, named after its origin (deployment host dropped, role appended) — or create the two datasets on the running server through <a href="../../reference/configuration/#fuseki-admin-api" target="_blank">Fuseki's admin API</a></li>
                 <li>In <samp>config/system.trig</samp>, type the two dataspaces <code>lds:EndUserDataspace</code> and <code>lds:AdminDataspace</code>, add corresponding <code>sd:Service</code> instances, each pointing at one of those datasets, and bind the dataspaces to them</li>
             </ol>
+            <p>The default configuration declares the root dataspace alone, on the instance's own host; every further dataspace is added this way, on a subdomain of it.
+            The server certificate that <samp>bin/server-cert-gen.sh</samp> generates covers every subdomain of the host.</p>
             <p>The relationship between end-user and admin dataspaces is inferred from their origins, and there is nothing to declare. A dataspace whose origin
             (<code>lds:origin</code>) uses the <samp>admin.</samp> subdomain is recognized as an administration dataspace, and paired with the end-user dataspace on
             the corresponding bare host.</p>
@@ -51,7 +53,7 @@
     </div>
     <div>
         <h2 id="manage-services">Manage services</h2>
-        <p>The LinkedDataHub service, the single <samp>fuseki</samp> triplestore, the <samp>egress</samp> proxy and the <samp>sef-compiler</samp> are defined in <a href="https://github.com/AtomGraph/LinkedDataHub/blob/master/docker-compose.yml" target="_blank"><samp>docker-compose.yml</samp></a>; each runs as a Docker container. One Fuseki server holds an <samp>end-user</samp> and an <samp>admin</samp> dataset per dataspace, declared in <samp>config/fuseki/config.ttl</samp> — so giving a dataspace its own datasets means adding a dataset pair there and a matching pair of <code>sd:Service</code> instances in <samp>config/system.trig</samp>.</p>
+        <p>The LinkedDataHub service, the single <samp>fuseki</samp> triplestore with its <samp>class-stats</samp> counter, the <samp>egress</samp> proxy and the <samp>sef-compiler</samp> are defined in <a href="https://github.com/AtomGraph/LinkedDataHub/blob/master/docker-compose.yml" target="_blank"><samp>docker-compose.yml</samp></a>; each runs as a Docker container. One Fuseki server holds an <samp>end-user</samp> and an <samp>admin</samp> dataset per dataspace, declared in <samp>config/fuseki/config.ttl</samp> — so giving a dataspace its own datasets means adding a dataset pair there and a matching pair of <code>sd:Service</code> instances in <samp>config/system.trig</samp>.</p>
         <p>While LinkedDataHub uses <a href="https://jena.apache.org/documentation/fuseki2/" target="_blank">Apache Jena Fuseki</a> by default, you can configure it to use other SPARQL 1.1-compatible triplestores such as <a href="https://github.com/ad-freiburg/qlever" target="_blank">QLever</a>, <a href="https://github.com/dice-group/tentris" target="_blank">Tentris</a>, or others.</p>
         <p>See the <a href="../../reference/triplestores/" target="_blank">triplestores reference</a> for step-by-step configuration examples, including QLever setup and troubleshooting.</p>
     </div>

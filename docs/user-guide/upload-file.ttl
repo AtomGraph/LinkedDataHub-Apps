@@ -71,6 +71,12 @@ ldh add file \\
                 </div>
         </div>
     </div>
+    <div>
+        <h2 id="access">Who can read an upload</h2>
+        <p>An uploaded file follows the access of the documents it was uploaded into: whoever may read one of them may read the file, so making a document public makes its files public
+            too. The file is served with the media type it was first uploaded with, as untrusted content on its own: it is sandboxed by a <code>Content-Security-Policy</code>, and
+            responses carry <code>Cache-Control: private</code>.</p>
+    </div>
     <div class="ac-alert va-warning" role="status">
         <span class="ac-alert-ic"><span aria-hidden="true" class="msi outline">warning</span></span>
         <div class="ac-alert-body">
