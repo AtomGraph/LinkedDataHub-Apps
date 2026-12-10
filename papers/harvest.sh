@@ -4,7 +4,8 @@
 #
 #     ./harvest.sh --set cs:cs:DB --keywords "RDF, SPARQL, knowledge graph" --from-date 2026-11-01
 #
-# Reads LDH_BASE, LDH_CERT_FILE (the owner's PKCS12 keystore, or a PEM file) and LDH_CERT_PASSWORD, as
+# Reads LDH_BASE, LDH_CERT_FILE (the owner's PKCS12 keystore, or a PEM file), LDH_CERT_PASSWORD and optionally
+# LDH_PROXY (where the dataspace accepts a client certificate, e.g. https://papers.linkeddatahub.com:5443/), as
 # install.sh does. Needs uv (https://docs.astral.sh/uv/), which installs the harvester's Python dependencies
 # on first run. A paper already in the container is skipped, so re-running a harvest converges.
 set -euo pipefail

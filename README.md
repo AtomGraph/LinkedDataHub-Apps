@@ -167,7 +167,7 @@ The harvester needs [uv](https://docs.astral.sh/uv/), which installs its depende
 A scheduled harvest runs on the server, as its own agent rather than the owner:
 
 1. `create-agent.sh harvester.p12`, run as the owner like `install.sh`, with `AGENT_CERT_PASSWORD` set: a new WebID keystore, the agent and its public key in the admin app, its WebID made public (as LinkedDataHub verifies it by dereferencing it), and an authorization to read, append and write `arxiv/`, nothing else.
-2. On the server, a dedicated clone of this repository, the keystore, and `/etc/papers-harvest.env` (mode 600) with `LDH_BASE`, `LDH_CERT_FILE`, `LDH_CERT_PASSWORD` and `HARVEST_ARGS`.
+2. On the server, a dedicated clone of this repository, the keystore, and `/etc/papers-harvest.env` (mode 600) with `LDH_BASE`, `LDH_CERT_FILE`, `LDH_CERT_PASSWORD` and `HARVEST_ARGS`, and `LDH_PROXY` where the dataspace accepts client certificates on a port of its own (`https://papers.linkeddatahub.com:5443/`).
 3. `sudo papers/install-harvest-timer.sh` from that clone: a daily systemd timer running `harvest-on-server.sh`, which moves the clone to `origin/master`, builds the harvester's image (`harvest/Dockerfile`) and runs it read-only. The server needs Docker, nothing else.
 
 `HARVEST_CONF=… HARVEST_UPDATE=0 papers/harvest-on-server.sh --max-results 2` runs one by hand, e.g. for a trial.
