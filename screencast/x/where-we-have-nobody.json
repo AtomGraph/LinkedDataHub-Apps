@@ -1,0 +1,66 @@
+{
+  "source": "tracks/02-where-we-have-nobody-1.5x.mp4",
+  "output": "tracks/x-where-we-have-nobody.mp4",
+  "poster": "tracks/x-where-we-have-nobody.jpg",
+  "posterAt": 1,
+  "width": 1440,
+  "crop": {
+    "top": 56,
+    "bottom": 30
+  },
+  "cuts": [
+    [
+      4.1,
+      17.6
+    ],
+    [
+      35.4,
+      50.9
+    ]
+  ],
+  "crf": 20,
+  "caption": {
+    "size": 38,
+    "weight": 500,
+    "inset": 44,
+    "bottom": 40
+  },
+  "captions": [
+    {
+      "in": 0,
+      "out": 4.1,
+      "text": "53 sales territories. Which ones have nobody?"
+    },
+    {
+      "in": 17.6,
+      "out": 26.3,
+      "text": "The question, written as a query and saved on the page."
+    },
+    {
+      "in": 26.3,
+      "out": 35.4,
+      "text": "Its answer, drawn as a map: four territories nobody covers."
+    },
+    {
+      "in": 50.9,
+      "out": 58.8,
+      "text": "Hire a rep and give her the territories."
+    },
+    {
+      "in": 58.8,
+      "out": 64.1,
+      "text": "The same map, read again: empty. Every territory has a rep."
+    }
+  ],
+  "slide": {
+    "title": "The application is data.",
+    "links": [
+      {
+        "label": "linkeddatahub.com",
+        "primary": true
+      }
+    ],
+    "fade": 1.0,
+    "seconds": 3
+  }
+}
