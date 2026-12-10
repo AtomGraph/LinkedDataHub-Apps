@@ -1,0 +1,14 @@
+@prefix dh:   <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+<> a dh:Item ;
+    dct:title "Sample Ambr250 strain screen (sample data)" ;
+    foaf:primaryTopic <#this> .
+
+# typed as a precision fermentation process too, the range of "is fermentation run of"
+<#this> a obo:PREFER_0000003, obo:PREFER_9000003 ;
+    rdfs:label "Sample Ambr250 strain screen (sample data)" ;
+    dct:description "Sample data, made up for this demo: these are not measurements. Four fed-batch runs of sample E. coli strains in an Ambr250 stand in for the 250 mL side of the PREFER paper's competency question, for which no published L-tyrosine runs were found." .
