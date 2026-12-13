@@ -12,10 +12,14 @@ CONSTRUCT
             foaf:primaryTopic ?supplier ;
             foaf:topic ?contactPoint, ?employee, ?postalAddress .
 
-        ?supplier a schema:Corporation ;
+        # a supplier is a class of the dataspace's own, a kind of schema:Organization; the record says both
+        ?supplier a ?Supplier, schema:Organization ;
             schema:identifier ?supplierID ;
             schema:name ?companyName ;
             schema:legalName ?companyName ;
+            schema:address ?postalAddress ;
+            geo:lat ?lat ;
+            geo:long ?long ;
             schema:contactPoint ?contactPoint ;
             schema:employee ?employee .
 
@@ -30,10 +34,7 @@ CONSTRUCT
             schema:name ?contactName ;
             schema:jobTitle ?contactTitle ;
             schema:telephone ?phone ;
-            schema:faxNumber ?fax ;
-            schema:address ?postalAddress ;
-            geo:lat ?lat ;
-            geo:long ?long .
+            schema:faxNumber ?fax .
 
         ?postalAddress a schema:PostalAddress ;
             foaf:page ?graph ;
@@ -77,6 +78,7 @@ WHERE
     BIND(uri(concat(str($base), "suppliers/")) AS ?container)
     BIND(uri(concat(str(?container), encode_for_uri(?supplierID), "/")) AS ?graph)
     BIND(uri(concat(str(?graph), "#this")) AS ?supplier)
+    BIND(uri(concat(str($base), "ns#Supplier")) AS ?Supplier)
     BIND(uri(concat(str(?graph), "#contact-point")) AS ?contactPoint)
     BIND(uri(concat(str(?graph), "#employee")) AS ?employee)
     BIND(uri(concat(str(?graph), "#postal-address")) AS ?postalAddress)

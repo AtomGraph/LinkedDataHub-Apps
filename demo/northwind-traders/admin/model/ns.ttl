@@ -9,6 +9,8 @@
 @prefix schema: <https://schema.org/> .
 @prefix foaf:   <http://xmlns.com/foaf/0.1/> .
 @prefix geo:    <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix org:    <http://www.w3.org/ns/org#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 
 : a owl:Ontology .
 
@@ -34,8 +36,30 @@ schema:ProductGroup a owl:Class ;
     rdfs:label "Category" ;
     rdfs:isDefinedBy : .
 
-schema:Corporation a owl:Class ;
+schema:Organization a owl:Class ;
     rdfs:label "Company" ;
+    rdfs:isDefinedBy : .
+
+# The three kinds of company Northwind deals with. schema.org has no class for any of them (it
+# names them only as roles: an order's customer, a product's provider), so they are the
+# dataspace's own, each a kind of schema:Organization. Every record carries both types.
+
+:Customer a owl:Class ;
+    rdfs:label "Customer" ;
+    rdfs:comment "A company that Northwind sells to." ;
+    rdfs:subClassOf schema:Organization ;
+    rdfs:isDefinedBy : .
+
+:Supplier a owl:Class ;
+    rdfs:label "Supplier" ;
+    rdfs:comment "A company that Northwind buys its products from." ;
+    rdfs:subClassOf schema:Organization ;
+    rdfs:isDefinedBy : .
+
+:Shipper a owl:Class ;
+    rdfs:label "Shipper" ;
+    rdfs:comment "A company that delivers Northwind's orders." ;
+    rdfs:subClassOf schema:Organization ;
     rdfs:isDefinedBy : .
 
 schema:ContactPoint a owl:Class ;
@@ -102,7 +126,7 @@ schema:Product spin:constructor :ProductConstructor ;
                 schema:identifier [ a xsd:string ] ;
                 schema:description [ a xsd:string ] ;
                 schema:category [ a schema:ProductGroup ] ;
-                schema:provider [ a schema:Corporation ] ;
+                schema:provider [ a schema:Organization ] ;
                 schema:offers [ a schema:Offer ] .
         }
         WHERE {}""" ;
@@ -131,7 +155,7 @@ schema:City spin:constructor :CityConstructor ;
     rdfs:isDefinedBy : .
 
 schema:Person spin:constructor :PersonConstructor ;
-    spin:constraint :MissingName, :MissingJobTitle, :MissingTelephone, :MissingAddress .
+    spin:constraint :MissingName, :MissingJobTitle, :MissingTelephone .
 
 :PersonConstructor a ldh:Constructor ;
     rdfs:label "Person constructor" ;
@@ -142,6 +166,7 @@ schema:Person spin:constructor :PersonConstructor ;
         PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
         PREFIX geo:     <http://www.w3.org/2003/01/geo/wgs84_pos#>
         PREFIX nfo:     <http://www.semanticdesktop.org/ontologies/2007/03/22/nfo#>
+        PREFIX org:     <http://www.w3.org/ns/org#>
         PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
 
         CONSTRUCT {
@@ -160,20 +185,33 @@ schema:Person spin:constructor :PersonConstructor ;
                 geo:lat [ a xsd:float ] ;
                 geo:long [ a xsd:float ] ;
                 schema:address [ a schema:PostalAddress ] ;
-                schema:sponsor [ a schema:Person ] ;
+                org:reportsTo [ a schema:Person ] ;
                 schema:areaServed [ a schema:City ] .
         }
         WHERE {}""" ;
     rdfs:isDefinedBy : .
 
-schema:Corporation spin:constructor :CorporationConstructor ;
-    spin:constraint :MissingName, :MissingIdentifier, :MissingLegalName .
+# What every company has is asked of schema:Organization, which every customer, supplier and
+# shipper also is; what only one kind has is asked of that kind. The address is the company's
+# own: the contact person carries a name, a job title and a telephone, not where the company is.
 
-:CorporationConstructor a ldh:Constructor ;
-    rdfs:label "Company constructor" ;
-    dct:title "Company constructor" ;
+schema:Organization spin:constraint :MissingName, :MissingIdentifier, :MissingLegalName .
+
+:Customer spin:constructor :CustomerConstructor ;
+    spin:constraint :MissingAddress .
+
+:Supplier spin:constructor :SupplierConstructor ;
+    spin:constraint :MissingAddress .
+
+:Shipper spin:constructor :ShipperConstructor ;
+    spin:constraint :MissingTelephone .
+
+:CustomerConstructor a ldh:Constructor ;
+    rdfs:label "Customer constructor" ;
+    dct:title "Customer constructor" ;
     sp:text """
         PREFIX schema:  <https://schema.org/>
+        PREFIX geo:     <http://www.w3.org/2003/01/geo/wgs84_pos#>
         PREFIX dct:     <http://purl.org/dc/terms/>
         PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
 
@@ -182,9 +220,53 @@ schema:Corporation spin:constructor :CorporationConstructor ;
                 schema:name [ a xsd:string ] ;
                 schema:legalName [ a xsd:string ] ;
                 schema:identifier [ a xsd:string ] ;
-                schema:telephone [ a xsd:string ] ;
+                schema:address [ a schema:PostalAddress ] ;
+                geo:lat [ a xsd:float ] ;
+                geo:long [ a xsd:float ] ;
                 schema:contactPoint [ a schema:ContactPoint ] ;
                 schema:employee [ a schema:Person ] .
+        }
+        WHERE {}""" ;
+    rdfs:isDefinedBy : .
+
+:SupplierConstructor a ldh:Constructor ;
+    rdfs:label "Supplier constructor" ;
+    dct:title "Supplier constructor" ;
+    sp:text """
+        PREFIX schema:  <https://schema.org/>
+        PREFIX geo:     <http://www.w3.org/2003/01/geo/wgs84_pos#>
+        PREFIX dct:     <http://purl.org/dc/terms/>
+        PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+        CONSTRUCT {
+            $this
+                schema:name [ a xsd:string ] ;
+                schema:legalName [ a xsd:string ] ;
+                schema:identifier [ a xsd:string ] ;
+                schema:address [ a schema:PostalAddress ] ;
+                geo:lat [ a xsd:float ] ;
+                geo:long [ a xsd:float ] ;
+                schema:contactPoint [ a schema:ContactPoint ] ;
+                schema:employee [ a schema:Person ] .
+        }
+        WHERE {}""" ;
+    rdfs:isDefinedBy : .
+
+:ShipperConstructor a ldh:Constructor ;
+    rdfs:label "Shipper constructor" ;
+    dct:title "Shipper constructor" ;
+    sp:text """
+        PREFIX schema:  <https://schema.org/>
+        PREFIX geo:     <http://www.w3.org/2003/01/geo/wgs84_pos#>
+        PREFIX dct:     <http://purl.org/dc/terms/>
+        PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+        CONSTRUCT {
+            $this
+                schema:name [ a xsd:string ] ;
+                schema:legalName [ a xsd:string ] ;
+                schema:identifier [ a xsd:string ] ;
+                schema:telephone [ a xsd:string ] .
         }
         WHERE {}""" ;
     rdfs:isDefinedBy : .
@@ -290,7 +372,7 @@ schema:Order spin:constructor :OrderConstructor ;
                 schema:identifier [ a xsd:string ] ;
                 schema:orderDate [ a xsd:date ] ;
                 schema:orderStatus schema:OrderProcessing ;
-                schema:customer [ a schema:Corporation ] ;
+                schema:customer [ a schema:Organization ] ;
                 schema:broker [ a schema:Person ] ;
                 schema:orderedItem [ a schema:OrderItem ] ;
                 schema:orderDelivery [ a schema:ParcelDelivery ] ;
@@ -336,7 +418,7 @@ schema:ParcelDelivery spin:constructor :ParcelDeliveryConstructor ;
         CONSTRUCT {
             $this
                 schema:partOfOrder [ a schema:Order ] ;
-                schema:provider [ a schema:Corporation ] ;
+                schema:provider [ a schema:Organization ] ;
                 schema:deliveryAddress [ a schema:PostalAddress ] ;
                 schema:expectedArrivalUntil [ a xsd:date ] ;
                 schema:deliveryStatus [ a schema:DeliveryEvent ] .
@@ -631,26 +713,26 @@ schema:areaServed a owl:ObjectProperty ;
 
 schema:address a owl:ObjectProperty ;
     rdfs:label "Address";
-    rdfs:domain schema:Person ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( schema:Organization schema:Person ) ] ;
     rdfs:range schema:PostalAddress ;
     rdfs:isDefinedBy : .
 
 schema:contactPoint a owl:ObjectProperty ;
     rdfs:label "Contact point" ;
-    rdfs:domain schema:Corporation ;
+    rdfs:domain schema:Organization ;
     rdfs:range schema:ContactPoint ;
     rdfs:isDefinedBy : .
 
 schema:employee a owl:ObjectProperty ;
-    rdfs:label "Employee" ;
-    rdfs:domain schema:Corporation ;
+    rdfs:label "Contact person" ;
+    rdfs:domain schema:Organization ;
     rdfs:range schema:Person ;
     rdfs:isDefinedBy : .
 
 schema:customer a owl:ObjectProperty ;
     rdfs:label "Customer" ;
     rdfs:domain schema:Order ;
-    rdfs:range schema:Corporation ;
+    rdfs:range :Customer ;
     rdfs:isDefinedBy : .
 
 schema:orderDelivery a owl:ObjectProperty ;
@@ -712,9 +794,11 @@ schema:deliveryAddress a owl:ObjectProperty ;
     rdfs:range schema:PostalAddress ;
     rdfs:isDefinedBy : .
 
+# a product's provider is its supplier, a delivery's provider its shipper
 schema:provider a owl:ObjectProperty ;
     rdfs:label "Provider" ;
-    rdfs:range schema:Corporation ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( schema:Product schema:ParcelDelivery ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( :Supplier :Shipper ) ] ;
     rdfs:isDefinedBy : .
 
 schema:category a owl:ObjectProperty ;
@@ -729,8 +813,9 @@ schema:containedInPlace a owl:ObjectProperty ;
     rdfs:range schema:Place ;
     rdfs:isDefinedBy : .
 
-schema:sponsor a owl:ObjectProperty ;
+org:reportsTo a owl:ObjectProperty ;
     rdfs:label "Reports to" ;
+    rdfs:comment "The employee this employee reports to: their manager." ;
     rdfs:domain schema:Person ;
     rdfs:range schema:Person ;
     rdfs:isDefinedBy : .
@@ -758,7 +843,7 @@ schema:description a owl:DatatypeProperty ;
 
 schema:legalName a owl:DatatypeProperty ;
     rdfs:label "Company name" ;
-    rdfs:domain schema:Corporation ;
+    rdfs:domain schema:Organization ;
     rdfs:isDefinedBy : .
 
 schema:telephone a owl:DatatypeProperty ;
@@ -855,6 +940,38 @@ schema:url a owl:DatatypeProperty ;
 
 schema:location a owl:ObjectProperty ;
     rdfs:label "Location" ;
+    rdfs:isDefinedBy : .
+
+# What the warehouse knows of a product. schema.org keeps stock on an offer, as a quantity node
+# (schema:inventoryLevel) or an availability code; neither holds units on order or a reorder
+# level, and none is a plain number on the product, so these four are the dataspace's own.
+
+:unitsInStock a owl:DatatypeProperty ;
+    rdfs:label "Units in stock" ;
+    rdfs:comment "How many units of the product are in the warehouse. Zero means out of stock." ;
+    rdfs:domain schema:Product ;
+    rdfs:range xsd:integer ;
+    rdfs:isDefinedBy : .
+
+:unitsOnOrder a owl:DatatypeProperty ;
+    rdfs:label "Units on order" ;
+    rdfs:comment "How many units of the product are on order from its supplier and not yet received." ;
+    rdfs:domain schema:Product ;
+    rdfs:range xsd:integer ;
+    rdfs:isDefinedBy : .
+
+:reorderLevel a owl:DatatypeProperty ;
+    rdfs:label "Reorder level" ;
+    rdfs:comment "The stock level at or below which the product is ordered again." ;
+    rdfs:domain schema:Product ;
+    rdfs:range xsd:integer ;
+    rdfs:isDefinedBy : .
+
+:discontinued a owl:DatatypeProperty ;
+    rdfs:label "Discontinued" ;
+    rdfs:comment "Whether the product is no longer sold." ;
+    rdfs:domain schema:Product ;
+    rdfs:range xsd:boolean ;
     rdfs:isDefinedBy : .
 
 # restrictions
@@ -1074,11 +1191,11 @@ ORDER BY ?employee
 """ ;
     rdfs:isDefinedBy : .
 
-# sponsor
+# reportsTo
 
 # employees reporting to this employee
 
-schema:sponsor ldh:inverseView :DirectReports .
+org:reportsTo ldh:inverseView :DirectReports .
 
 :DirectReports a ldh:View ;
     dct:title "Direct reports" ;
@@ -1091,12 +1208,13 @@ schema:sponsor ldh:inverseView :DirectReports .
     rdfs:label "Select direct reports" ;
     sp:text """
 PREFIX schema: <https://schema.org/>
+PREFIX org: <http://www.w3.org/ns/org#>
 
 SELECT DISTINCT ?employee
 WHERE
   { GRAPH ?graph
       { ?employee a schema:Person ;
-                  schema:sponsor $about }
+                  org:reportsTo $about }
   }
 ORDER BY ?employee
 """ ;

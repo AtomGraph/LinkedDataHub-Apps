@@ -81,6 +81,7 @@ ORDER BY DESC(?totalSales)""" .
   <#select-employees-query> a sp:Select ;
       dct:title "Select employees" ;
       sp:text """PREFIX  schema: <https://schema.org/>
+PREFIX  org:    <http://www.w3.org/ns/org#>
 
   SELECT DISTINCT  ?employee
   WHERE
@@ -90,10 +91,9 @@ ORDER BY DESC(?totalSales)""" .
           OPTIONAL
             { ?employee  schema:areaServed  ?territory }
           OPTIONAL
-            { ?employee  schema:sponsor  ?reportsToEmployee }
+            { ?employee  org:reportsTo  ?reportsToEmployee }
           FILTER NOT EXISTS { GRAPH ?supplierGraph
-                                { ?supplier  a               schema:Corporation ;
-                                            schema:employee  ?employee
+                                { ?company  schema:employee  ?employee
                                 }
                             }
         }
