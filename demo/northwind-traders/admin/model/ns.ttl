@@ -1214,12 +1214,14 @@ ORDER BY ?employee
 
 # orderedItem
 
-# line items of this order (forward view — the master-detail "detail gallery")
+# line items of this order (forward view — the master-detail "detail gallery"). A line is both a schema:OrderItem and
+# a schema:Offer, so the query says which of the two its Create makes
 
 :OrderLineItems a ldh:View ;
     dct:title "Line items" ;
     spin:query :SelectOrderLineItems ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo schema:Order ;
     rdfs:isDefinedBy : .
 
 :SelectOrderLineItems a sp:Select ;
@@ -1235,6 +1237,8 @@ WHERE
               schema:orderQuantity ?quantity ;
               schema:price ?lineTotal
       }
+    GRAPH ?itemGraph
+      { ?item a schema:OrderItem }
   }
 ORDER BY ?item
 """ ;
@@ -1246,6 +1250,7 @@ ORDER BY ?item
     dct:title "Orders containing this product" ;
     spin:query :SelectOrdersContainingProduct ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo schema:Product ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
