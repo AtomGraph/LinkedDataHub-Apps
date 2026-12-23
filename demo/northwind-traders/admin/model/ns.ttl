@@ -992,12 +992,11 @@ schema:location a owl:ObjectProperty ;
 
 # orders handled by this employee
 
-schema:broker ldh:inverseView :OrdersHandledByEmployee .
-
 :OrdersHandledByEmployee a ldh:View ;
     dct:title "Orders handled by this employee" ;
     spin:query :SelectOrdersHandledByEmployee ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo schema:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -1022,12 +1021,11 @@ ORDER BY DESC(?orderDate)
 
 # orders from this customer
 
-schema:customer ldh:inverseView :OrdersFromCustomer .
-
 :OrdersFromCustomer a ldh:View ;
     dct:title "Orders from this customer" ;
     spin:query :SelectOrdersFromCustomer ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo :Customer ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -1052,12 +1050,11 @@ ORDER BY DESC(?orderDate)
 
 # products supplied by this supplier
 
-schema:provider ldh:inverseView :ProductsFromSupplier .
-
 :ProductsFromSupplier a ldh:View ;
     dct:title "Products supplied by this supplier" ;
     spin:query :SelectProductsFromSupplier ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo :Supplier , :Shipper ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -1081,12 +1078,11 @@ ORDER BY ?product
 
 # orders shipped by this shipper
 
-schema:provider ldh:inverseView :OrdersShippedByShipper .
-
 :OrdersShippedByShipper a ldh:View ;
     dct:title "Orders shipped by this shipper" ;
     spin:query :SelectOrdersShippedByShipper ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo :Supplier , :Shipper ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -1112,12 +1108,11 @@ ORDER BY DESC(?orderDate)
 
 # cities in this region
 
-schema:containedInPlace ldh:inverseView :CitiesInRegion .
-
 :CitiesInRegion a ldh:View ;
     dct:title "Cities in this region" ;
     spin:query :SelectCitiesInRegion ;
     ac:mode ac:MapMode ;
+    ldh:appliesTo schema:Place ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -1139,12 +1134,11 @@ ORDER BY ?city
 
 # products in this category
 
-schema:category ldh:inverseView :ProductsInCategory .
-
 :ProductsInCategory a ldh:View ;
     dct:title "Products in this category" ;
     spin:query :SelectProductsInCategory ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo schema:ProductGroup ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -1167,12 +1161,11 @@ ORDER BY ?product
 
 # employees serving this territory
 
-schema:areaServed ldh:inverseView :EmployeesServingTerritory .
-
 :EmployeesServingTerritory a ldh:View ;
     dct:title "Employees serving this territory" ;
     spin:query :SelectEmployeesServingTerritory ;
     ac:mode ac:GridMode ;
+    ldh:appliesTo schema:City ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -1195,12 +1188,11 @@ ORDER BY ?employee
 
 # employees reporting to this employee
 
-org:reportsTo ldh:inverseView :DirectReports .
-
 :DirectReports a ldh:View ;
     dct:title "Direct reports" ;
     spin:query :SelectDirectReports ;
     ac:mode ac:GridMode ;
+    ldh:appliesTo schema:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -1223,8 +1215,6 @@ ORDER BY ?employee
 # orderedItem
 
 # line items of this order (forward view — the master-detail "detail gallery")
-
-schema:orderedItem ldh:view :OrderLineItems .
 
 :OrderLineItems a ldh:View ;
     dct:title "Line items" ;
@@ -1251,8 +1241,6 @@ ORDER BY ?item
     rdfs:isDefinedBy : .
 
 # orders containing this product
-
-schema:orderedItem ldh:inverseView :OrdersContainingProduct .
 
 :OrdersContainingProduct a ldh:View ;
     dct:title "Orders containing this product" ;

@@ -37,7 +37,7 @@ schema:Order a owl:Class ;
     <p class="exhibit-links">Source (full model): <a href="https://github.com/AtomGraph/LinkedDataHub-Apps/blob/master/demo/northwind-traders/admin/model/ns.ttl" target="_blank">admin/model/ns.ttl</a></p>
     <p>The finished model goes further than labels. It declares the domain's properties with their domains and ranges, a couple of <code>owl:Restriction</code>s,
         and a <a href="../../user-guide/change-model/" target="_blank">constructor</a> that drives the Product create form.</p>
-    <p>It also attaches views directly to properties with <code>ldh:inverseView</code>. That is why every customer page shows its orders and every supplier page its
+    <p>It also attaches views to classes with <code>ldh:appliesTo</code>. That is why every customer page shows its orders and every supplier page its
         products, with no per-page configuration.</p>
     <div class="ac-tabs or-horizontal">
         <div class="ac-tablist sz-md va-line" role="tablist">
