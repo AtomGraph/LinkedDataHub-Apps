@@ -3,6 +3,7 @@
 import logging
 import re
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,6 +23,40 @@ logger = logging.getLogger(__name__)
 SCHEMA = Namespace("http://schema.org/")
 OAI_NS = {"oai": "http://www.openarchives.org/OAI/2.0/", "arxiv": "http://arxiv.org/OAI/arXivRaw/"}
 USER_AGENT = "LinkedDataHub-Apps-papers/1.0 (https://github.com/AtomGraph/LinkedDataHub-Apps)"
+
+
+# TeX accent commands and the Unicode combining marks they stand for
+TEX_ACCENTS = {"'": "\u0301", "`": "\u0300", "^": "\u0302", '"': "\u0308", "~": "\u0303", "=": "\u0304",
+               ".": "\u0307", "u": "\u0306", "v": "\u030C", "H": "\u030B", "c": "\u0327", "k": "\u0328",
+               "r": "\u030A", "d": "\u0323", "b": "\u0331"}
+# TeX's letters with no base letter to accent
+TEX_LETTERS = {"o": "ø", "O": "Ø", "l": "ł", "L": "Ł", "ss": "ß", "aa": "å", "AA": "Å", "ae": "æ", "AE": "Æ",
+               "oe": "œ", "OE": "Œ", "i": "ı", "j": "ȷ"}
+# \'o, \'{o}, \' o, \c c, \v{s}, \'{\i}: a symbol accent takes the next letter, a letter accent (\c, \v) a group or a
+# letter after a space
+TEX_ACCENT = re.compile(r"""\\(?:([`'^"~=.])\s*|([uvHckrdb])(?:\s+|(?=\{)))(\{\s*(\\[ij](?![A-Za-z]))\s*\}|\{\s*([A-Za-z])\s*\}|(\\[ij])(?![A-Za-z])\s*|([A-Za-z]))""")
+TEX_LETTER = re.compile(r"\\(ss|aa|AA|ae|AE|oe|OE|[oOlLij])(?![A-Za-z])(?:\{\}|\s*)")
+TEX_MATH = re.compile(r"(?<!\\)(\$\$.*?(?<!\\)\$\$|\$.*?(?<!\\)\$)", re.S)
+
+
+def decode_tex(text: str) -> str:
+    """Turn the TeX accents and special letters of arXivRaw's metadata into Unicode: R\\'obert V\\'ertesi into
+    Róbert Vértesi, {\\"O}zg{\\"u}r into Özgür, \\L{}ukasz into Łukasz. Math between $ signs is left as it is."""
+    def accent(m: re.Match) -> str:
+        mark = TEX_ACCENTS[m.group(1) or m.group(2)]
+        # \i and \j are dotless so that an accent can replace the dot: accented, they are plain i and j
+        base = m.group(5) or m.group(7) or (m.group(4) or m.group(6))[1:]
+        return base + mark
+
+    def plain(segment: str) -> str:
+        segment = TEX_ACCENT.sub(accent, segment)
+        segment = TEX_LETTER.sub(lambda m: TEX_LETTERS[m.group(1)], segment)
+        # the groups that held an accented letter, {Ö}: TeX source braces without a command in them
+        return re.sub(r"\{([^{}\\$]*)\}", r"\1", segment)
+
+    parts = TEX_MATH.split(text)
+    decoded = "".join(part if i % 2 else plain(part) for i, part in enumerate(parts))
+    return unicodedata.normalize("NFC", decoded)
 
 
 def split_authors(authors: str) -> list[str]:
@@ -134,7 +169,7 @@ class ArxivOAIFeed(Operation, MCPTool):
     @staticmethod
     def _parse(meta: ET.Element) -> dict:
         def text(path: str) -> str:
-            return " ".join((meta.findtext(path, default="", namespaces=OAI_NS) or "").split())
+            return decode_tex(" ".join((meta.findtext(path, default="", namespaces=OAI_NS) or "").split()))
 
         version_dates = sorted(
             parsedate_to_datetime(d.text).date().isoformat()
