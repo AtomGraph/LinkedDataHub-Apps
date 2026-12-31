@@ -1,0 +1,35 @@
+@prefix dh:   <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix ldh:  <https://w3id.org/atomgraph/linkeddatahub#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix sp:   <http://spinrdf.org/sp#> .
+@prefix spin: <http://spinrdf.org/spin#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+# The arxiv/ container, which harvest.sh fills with papers. Its content is a view of the papers, newest first,
+# in place of the default children view, which lists the items in no useful order.
+<> a dh:Container ;
+    dct:title "ArXiv" ;
+    dct:description "Papers harvested from arXiv.org: metadata for every paper, the full text where its license allows republishing it." ;
+    rdf:_1 <#select-papers> .
+
+<#select-papers> a ldh:Object ;
+    rdf:value <#select-papers-view> .
+
+<#select-papers-view> a ldh:View ;
+    dct:title "Papers" ;
+    spin:query <#select-papers-query> .
+
+# schema:datePublished is the date of the paper's first version on arXiv
+<#select-papers-query> a sp:Select ;
+    dct:title "Select papers, newest first" ;
+    sp:text """PREFIX  schema: <http://schema.org/>
+
+SELECT DISTINCT  ?paper
+WHERE
+  { GRAPH ?doc
+      { ?paper  a                     schema:ScholarlyArticle ;
+                schema:datePublished  ?published ;
+                schema:identifier     ?id
+      }
+  }
+ORDER BY DESC(?published) DESC(?id)""" .
