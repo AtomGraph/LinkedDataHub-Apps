@@ -90,11 +90,9 @@ PREFIX owl: <http://www.w3.org/2002/07/owl#>
 SELECT ?typeLabel (COUNT(?facility) AS ?count)
 WHERE {
     # relative to the <ns> endpoint this query runs on, so the app installs under any base URI:
-    # the endpoint resolves <ns#> to the namespace and <sparql> to the dataspace's own data
-    ?type a owl:Class ;
-        rdfs:label ?typeLabel ;
-        rdfs:isDefinedBy <ns#>
-
+    # the endpoint resolves <ns#> to the namespace and <sparql> to the dataspace's own data.
+    # SERVICE comes first so it is sent once: after the class pattern it is sent once per class,
+    # a burst the SPARQL endpoint's rate limit refuses
     SERVICE <sparql>
     {
         SELECT DISTINCT ?facility ?type WHERE {
@@ -103,6 +101,10 @@ WHERE {
             }
         }
     }
+
+    ?type a owl:Class ;
+        rdfs:label ?typeLabel ;
+        rdfs:isDefinedBy <ns#>
 }
 GROUP BY ?type ?typeLabel
 ORDER BY DESC(?count)""" .

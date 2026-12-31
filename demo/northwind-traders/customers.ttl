@@ -86,11 +86,10 @@ LIMIT 10""" .
 SELECT ?country (COUNT(DISTINCT ?customer) AS ?customerCount)
 WHERE {
     GRAPH ?customerGraph {
-        ?customer a schema:Corporation ;
-                  schema:employee ?employee .
-        ?employee schema:address ?postalAddress .
+        ?customer schema:address ?postalAddress .
         ?postalAddress schema:addressCountry ?country .
     }
+    FILTER EXISTS { GRAPH ?orderGraph { ?order schema:customer ?customer } }
 }
 GROUP BY ?country
 ORDER BY DESC(?customerCount)""" .
@@ -123,8 +122,7 @@ ORDER BY DESC(?customerCount)""" .
   SELECT DISTINCT  ?customer
   WHERE
     { GRAPH ?doc
-        { ?customer  a                schema:Corporation ;
-                    schema:legalName  ?companyName
+        { ?customer  schema:legalName  ?companyName
           GRAPH ?orderDoc
             { ?order  schema:customer  ?customer }
         }

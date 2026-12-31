@@ -1,0 +1,74 @@
+{
+  "source": "tracks/08-late-customer-or-shipper-1.5x.mp4",
+  "output": "tracks/x-late-customer-or-shipper.mp4",
+  "poster": "tracks/x-late-customer-or-shipper.jpg",
+  "posterAt": 6,
+  "width": 1440,
+  "crop": {
+    "top": 56,
+    "bottom": 30
+  },
+  "cuts": [
+    [
+      0,
+      16.0
+    ],
+    [
+      27.3,
+      34.3
+    ],
+    [
+      52.1,
+      56.2
+    ],
+    [
+      65.5,
+      74.8
+    ]
+  ],
+  "crf": 20,
+  "caption": {
+    "size": 38,
+    "weight": 500,
+    "inset": 44,
+    "bottom": 40
+  },
+  "captions": [
+    {
+      "in": 16.0,
+      "out": 27.3,
+      "text": "An order that shipped late, as a graph: the customer, the rep, the shipper."
+    },
+    {
+      "in": 34.3,
+      "out": 42.7,
+      "text": "Whose fault? Ask the question on the page itself."
+    },
+    {
+      "in": 42.7,
+      "out": 52.1,
+      "text": "Late orders per customer, charted and saved on the page."
+    },
+    {
+      "in": 56.2,
+      "out": 62.0,
+      "text": "Mark the order delivered, on its own page."
+    },
+    {
+      "in": 62.0,
+      "out": 65.5,
+      "text": "The same chart, read again: it has already changed."
+    }
+  ],
+  "slide": {
+    "title": "The application is data.",
+    "links": [
+      {
+        "label": "linkeddatahub.com",
+        "primary": true
+      }
+    ],
+    "fade": 1.0,
+    "seconds": 3
+  }
+}

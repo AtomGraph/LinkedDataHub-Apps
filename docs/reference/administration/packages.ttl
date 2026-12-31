@@ -35,7 +35,7 @@
             <dt>Descriptor — the <code>lds:Package</code> resource</dt>
             <dd>The document the package URI resolves to, describing the package itself. In the LinkedDataHub-Apps repository it is the RDF file beside the package's folder, so <samp>editor/taxonomy.ttl</samp> is the document published at <samp>editor/taxonomy/</samp> — see <a href="#package-metadata">Package metadata</a>.</dd>
             <dt><samp>ns.ttl</samp> — Package ontology</dt>
-            <dd>An RDF ontology file that imports the external vocabulary using <code>owl:imports</code> and attaches views to properties using <code>ldh:view</code> (forward relationships) or <code>ldh:inverseView</code> (inverse relationships). Views are typically <code>ldh:View</code> resources with SPARQL queries that render related data for property values.</dd>
+            <dd>An RDF ontology file that imports the external vocabulary using <code>owl:imports</code> and attaches views to its classes using <code>ldh:appliesTo</code>. Views are typically <code>ldh:View</code> resources with SPARQL queries that render related data for the instances of a class.</dd>
             <dt>XSLT stylesheet — named by <code>ac:stylesheet</code></dt>
             <dd>XSLT transformation file with templates that override default rendering using system modes like <code>ac:*</code>, <code>ldh:*</code> and <code>xhtml:*</code>. See the <a href="../../stylesheets/">Stylesheets reference</a> for details on XSLT customization.</dd>
         </dl>
@@ -101,19 +101,18 @@
 
 &lt;#&gt; a owl:Ontology ;
     owl:imports &lt;http://www.w3.org/2004/02/skos/core&gt; .</pre>
-        <h3 id="property-views">Property views</h3>
-        <p>SPARQL-based views attached to properties from the imported vocabulary:</p>
-        <pre>skos:narrower ldh:view ns:NarrowerConcepts .
-
-ns:NarrowerConcepts a ldh:View ;
+        <h3 id="property-views">Class views</h3>
+        <p>SPARQL-based views attached to classes from the imported vocabulary:</p>
+        <pre>ns:NarrowerConcepts a ldh:View ;
     dct:title "Narrower concepts" ;
-    spin:query ns:SelectNarrowerConcepts .
+    spin:query ns:SelectNarrowerConcepts ;
+    ldh:appliesTo skos:Concept .
 
 ns:SelectNarrowerConcepts a sp:Select ;
     sp:text \"\"\"SELECT DISTINCT ?narrower
     WHERE { GRAPH ?graph { $about skos:narrower ?narrower } }
     ORDER BY ?narrower\"\"\" .</pre>
-        <p>A view attached with <code>ldh:view</code> is rendered on every resource typed with the property's <code>rdfs:domain</code>, one attached with <code>ldh:inverseView</code> on every resource typed with its <code>rdfs:range</code> — whether or not the resource has the property, so a property without a domain or range renders no view. <code>$about</code> in the query is the resource the view is rendered on. A package's views work like the ones a dataspace declares in its own ontology — see <a href="../ontologies/#views">Views</a> in the ontologies reference.</p>
+        <p><code>ldh:appliesTo</code> sits on the view and names a class. The view is rendered on every instance of that class and of its subclasses, whether or not the resource has the property the query follows. A view can name several classes. <code>$about</code> in the query is the resource the view is rendered on. A package's views work like the ones a dataspace declares in its own ontology — see <a href="../ontologies/#views">Views</a> in the ontologies reference.</p>
     </div>
     <div>
         <h2 id="package-stylesheet">Package stylesheet</h2>

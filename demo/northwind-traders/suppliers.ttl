@@ -41,8 +41,7 @@
   SELECT DISTINCT  ?supplier
   WHERE
     { GRAPH ?doc
-        { ?supplier  a                schema:Corporation ;
-                    schema:legalName  ?companyName
+        { ?supplier  schema:legalName  ?companyName
           GRAPH ?productDoc
             { ?product  a                schema:Product ;
                         schema:provider  ?supplier

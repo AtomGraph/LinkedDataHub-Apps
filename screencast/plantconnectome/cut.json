@@ -1,0 +1,173 @@
+{
+  "output": "tracks/plantconnectome.mp4",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25,
+  "crf": 20,
+  "source": {
+    "width": 2880,
+    "height": 1800
+  },
+  "viewport": {
+    "width": 2880,
+    "height": 1620
+  },
+  "maxZoom": 1.6,
+  "minZoom": 1.1,
+  "leadSeconds": 0.3,
+  "trailSeconds": 0.1,
+  "lineOffset": 0.5,
+  "linePad": 1.0,
+  "card": {
+    "seconds": 3.4,
+    "fade": 0.5
+  },
+  "wordmark": "LinkedDataHub",
+  "voice": "tracks/plantconnectome/voice.json",
+  "music": {
+    "file": "tracks/overview/music.mp3",
+    "gain": -22,
+    "duck": -14,
+    "fadeOut": 2.0
+  },
+  "slide": {
+    "eyebrow": "PlantConnectome in LinkedDataHub",
+    "title": "A knowledge graph from the literature, as Linked Data.",
+    "lede": "Biolink · PROV-O · BIBO · DoCO · SKOS · NCBI Taxonomy",
+    "links": [
+      {
+        "label": "linkeddatahub.com",
+        "primary": true
+      },
+      {
+        "label": "github.com/AtomGraph/LinkedDataHub"
+      }
+    ],
+    "note": "Data: PlantConnectome, Mutwil lab, NTU (Lim et al., The Plant Cell, 2025). LinkedDataHub is open source under Apache 2.0",
+    "fade": 1.2,
+    "seconds": 6,
+    "at": 1.0
+  },
+  "tone": {
+    "file": "tracks/overview/tone.mp3",
+    "gain": -8
+  },
+  "shots": [
+    {
+      "id": "P1",
+      "line": "P1",
+      "track": "plantconnectome-film",
+      "from": "P1-start",
+      "to": "P1-end",
+      "move": "static",
+      "focus": false,
+      "scale": 1
+    },
+    {
+      "id": "P2",
+      "line": "P2",
+      "track": "plantconnectome-film",
+      "from": "P2-start",
+      "to": "P2-end",
+      "move": "zoom",
+      "via": [
+        "P2-loci"
+      ],
+      "minZoom": 1.0
+    },
+    {
+      "id": "P3",
+      "line": "P3",
+      "track": "plantconnectome-film",
+      "from": "P3-start",
+      "to": "P3-end",
+      "move": "zoom",
+      "via": [
+        "P3-flc"
+      ],
+      "minZoom": 1.0
+    },
+    {
+      "id": "P4",
+      "line": "P4",
+      "track": "plantconnectome-film",
+      "from": "P4-start",
+      "to": "P4-end",
+      "move": "zoom",
+      "minZoom": 1.0
+    },
+    {
+      "id": "P5",
+      "line": "P5",
+      "track": "plantconnectome-film",
+      "from": "P5-start",
+      "to": "P5-end",
+      "move": "zoom",
+      "minZoom": 1.0
+    },
+    {
+      "id": "P6",
+      "line": "P6",
+      "track": "plantconnectome-film",
+      "from": "P6-start",
+      "to": "P6-end",
+      "move": "zoom",
+      "minZoom": 1.0
+    },
+    {
+      "id": "A1",
+      "line": "A1",
+      "track": "plantconnectome-film-takeassistant",
+      "from": "A1-start",
+      "to": "A1-asked",
+      "move": "zoom",
+      "minZoom": 1.0
+    },
+    {
+      "id": "A2",
+      "line": "A2",
+      "track": "plantconnectome-film-takeassistant",
+      "from": "A2-start",
+      "to": "A2-end",
+      "move": "zoom",
+      "via": [
+        "A2-run"
+      ],
+      "minZoom": 1.0
+    },
+    {
+      "id": "A3",
+      "line": "A3",
+      "track": "plantconnectome-film-takeassistant",
+      "from": "A3-start",
+      "to": "A3-end",
+      "move": "zoom",
+      "via": [
+        "A3-table"
+      ],
+      "minZoom": 1.0
+    },
+    {
+      "id": "A4",
+      "line": "A4",
+      "track": "plantconnectome-film-takeassistant",
+      "from": "A4-chat",
+      "to": "A4-end",
+      "move": "zoom",
+      "minZoom": 1.0
+    },
+    {
+      "id": "Z1",
+      "line": "Z1",
+      "track": "plantconnectome-film",
+      "from": "Z1",
+      "to": "end",
+      "hold": 13.0,
+      "move": "static",
+      "focus": false,
+      "scale": 1,
+      "kind": "close",
+      "lineOffset": 2.6
+    }
+  ]
+}

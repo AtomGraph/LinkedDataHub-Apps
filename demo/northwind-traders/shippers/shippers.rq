@@ -9,7 +9,8 @@ CONSTRUCT
         ?graph dct:title ?companyName ;
             foaf:primaryTopic ?shipper .
 
-        ?shipper a schema:Corporation ;
+        # a shipper is a class of the dataspace's own, a kind of schema:Organization; the record says both
+        ?shipper a ?Shipper, schema:Organization ;
             schema:name ?companyName ;
             schema:legalName ?companyName ;
             schema:identifier ?shipperID ;
@@ -25,4 +26,5 @@ WHERE
     BIND(uri(concat(str($base), "shippers/")) AS ?container)
     BIND(uri(concat(str(?container), encode_for_uri(?shipperID), "/")) AS ?graph)
     BIND(uri(concat(str(?graph), "#this")) AS ?shipper)
+    BIND(uri(concat(str($base), "ns#Shipper")) AS ?Shipper)
 }

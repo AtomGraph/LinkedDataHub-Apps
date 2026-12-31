@@ -1,0 +1,60 @@
+@prefix dh:   <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix uom:  <https://w3id.org/uom/> .
+
+<> a dh:Item ;
+    dct:title "Sample strain S1, fed-batch, Ambr250 (sample data)" ;
+    foaf:primaryTopic <#this> .
+
+<#this> a obo:PREFER_0000004 ;
+    rdfs:label "S1, Ambr250 (sample)" ;
+    dct:description "Sample data, made up for this demo: not a measurement. 24 h fed-batch run." ;
+    obo:PREFER_8000002 <../../experiments/sample-ambr250-screen/#this> ;
+    obo:PREFER_8000006 <../../bioreactors/ambr250/#this> ;
+    obo:PREFER_8000015 <#strain> ;
+    obo:PREFER_8000017 <#product> .
+
+<#strain> a obo:PREFER_0000012 ;
+    rdfs:label "E. coli sample strain S1" ;
+    obo:RO_0000086 <#taxon> .
+
+<#taxon> a obo:PREFER_8000045 ;
+    rdfs:label "Escherichia coli quality" .
+
+<#product> a obo:CHEBI_17895 ;
+    rdfs:label "L-tyrosine" .
+
+<#productivity> a obo:PREFER_0000113 ;
+    rdfs:label "L-tyrosine productivity" ;
+    obo:IAO_0000136 <#this> ;
+    obo:OBI_0001938 <#productivity-value> .
+
+<#productivity-value> a uom:g.L-1.h-1 ;
+    obo:OBI_0001937 0.62 .
+
+<#growth-rate> a obo:PREFER_0000140 ;
+    rdfs:label "maximum biomass formation rate" ;
+    obo:IAO_0000136 <#this> ;
+    obo:OBI_0001938 <#growth-rate-value> .
+
+<#growth-rate-value> a uom:g.L-1.h-1 ;
+    obo:OBI_0001937 1.10 .
+
+<#yield> a obo:PREFER_0000117 ;
+    rdfs:label "L-tyrosine yield on glucose" ;
+    obo:IAO_0000136 <#this> ;
+    obo:OBI_0001938 <#yield-value> .
+
+<#yield-value> a uom:g.g-1 ;
+    obo:OBI_0001937 0.11 .
+
+<#titer> a obo:PREFER_0000074 ;
+    rdfs:label "final L-tyrosine titre" ;
+    obo:IAO_0000136 <#this> ;
+    obo:OBI_0001938 <#titer-value> .
+
+<#titer-value> a uom:g.L-1 ;
+    obo:OBI_0001937 14.9 .

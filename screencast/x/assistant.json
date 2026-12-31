@@ -1,0 +1,20 @@
+{
+  "source": "tracks/x-assistant-source.mp4",
+  "output": "tracks/x-assistant.mp4",
+  "poster": "tracks/x-assistant.jpg",
+  "posterAt": 14,
+  "width": 1920,
+  "crop": { "top": 0, "bottom": 0 },
+  "cuts": [],
+  "crf": 20,
+  "caption": { "size": 44, "weight": 500, "inset": 56, "bottom": 52 },
+  "captions": [
+    { "in": 0, "out": 6.4, "text": "Ask the page a question, in plain words." },
+    { "in": 6.4, "out": 12.4, "text": "It only reads, so it runs right away." },
+    { "in": 12.4, "out": 18.4, "text": "The answer, in a sentence and a chart." },
+    { "in": 18.4, "out": 25.3, "text": "Then: add the chart to this page." },
+    { "in": 25.3, "out": 31.5, "text": "This one writes, so it waits until you press Execute." },
+    { "in": 31.5, "out": 38.9, "text": "Done. The chart is now part of the page." }
+  ],
+  "slide": { "title": "The application is data.", "links": [{ "label": "linkeddatahub.com", "primary": true }], "fade": 1.0, "seconds": 3 }
+}

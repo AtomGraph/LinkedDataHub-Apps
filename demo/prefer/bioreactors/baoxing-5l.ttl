@@ -1,0 +1,18 @@
+@prefix dh:   <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+<> a dh:Item ;
+    dct:title "Baoxing 5 L fermenter" ;
+    foaf:primaryTopic <#this> .
+
+<#this> a obo:PREFER_0000014 ;
+    rdfs:label "Baoxing 5 L fermenter" ;
+    dct:description "The 5 L stirred-tank fermenter (Baoxing, Shanghai) of Li et al. 2020, run with 3 L of medium. PREFER has no class for this model, so it is a plain bioreactor." ;
+    dct:source <https://doi.org/10.1080/21655979.2020.1804177> ;
+    obo:PREFER_8000008 <#scale> .
+
+<#scale> a obo:PREFER_0000186 ;
+    rdfs:label "bench bioreactor scale" .

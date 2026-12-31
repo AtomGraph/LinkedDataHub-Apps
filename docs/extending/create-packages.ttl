@@ -23,12 +23,11 @@
 &lt;#&gt; a owl:Ontology ;
     owl:imports &lt;https://schema.org/&gt; .
 
-# Attach view to a property
-schema:knows ldh:view :PersonKnows .
-
+# Attach view to a class
 :PersonKnows a ldh:View ;
     dct:title "Knows" ;
-    spin:query :SelectPersonKnows .
+    spin:query :SelectPersonKnows ;
+    ldh:appliesTo schema:Person .
 
 :SelectPersonKnows a sp:Select ;
     sp:text \"\"\"

@@ -13,6 +13,7 @@ warnings.filterwarnings("ignore", category=UserWarning, module="pydantic._intern
 import argparse
 import os
 import posixpath
+import socket
 import sys
 import tempfile
 import urllib.parse
@@ -436,6 +437,27 @@ def pem_certificate(cert_file: str, password: str):
         yield path
 
 
+def connect_through(origin_url: str, proxy_url: str) -> None:
+    """Connects every request for origin_url's host and port to proxy_url's instead.
+
+    A deployment may accept client certificates on a listener of its own (LinkedDataHub's port 5443 behind a
+    front server that asks browsers for none), while the documents keep their URLs on the default port. Only
+    the TCP connection moves: the TLS server name, the Host header and every URL sent stay the origin's.
+    """
+    origin, proxy = urllib.parse.urlparse(origin_url), urllib.parse.urlparse(proxy_url)
+    default_port = {"https": 443, "http": 80}
+    source = (origin.hostname, origin.port or default_port[origin.scheme])
+    target = (proxy.hostname, proxy.port or default_port[proxy.scheme])
+    if source == target:
+        return
+    create_connection = socket.create_connection
+
+    def redirected(address, *args, **kwargs):
+        return create_connection(target if tuple(address[:2]) == source else address, *args, **kwargs)
+
+    socket.create_connection = redirected
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Harvest papers from arXiv's OAI-PMH endpoint into a LinkedDataHub container")
     parser.add_argument("--container", required=True, help="LinkedDataHub container URL, e.g. https://papers.localhost/arxiv/")
@@ -449,6 +471,11 @@ def parse_args() -> argparse.Namespace:
                         help="The owner's WebID certificate: PKCS12 keystore or PEM file (default: $LDH_CERT_FILE)")
     parser.add_argument("--cert-password", default=os.environ.get("LDH_CERT_PASSWORD"),
                         help="Password of the keystore, or passphrase of the PEM key (default: $LDH_CERT_PASSWORD)")
+    parser.add_argument("--proxy", default=os.environ.get("LDH_PROXY"),
+                        help="Where the dataspace accepts a client certificate, when that is not the container's own "
+                             "host and port, e.g. https://papers.linkeddatahub.com:5443/: requests for the container's "
+                             "origin connect there, their URLs unchanged, as the ldh CLI's --proxy does "
+                             "(default: $LDH_PROXY)")
     parser.add_argument("--verify-ssl", action="store_true",
                         help="Verify the server certificate (leave off for a self-signed dev stack)")
     parser.add_argument("--max-results", type=int, default=10, help="Maximum number of papers (default: 10)")
@@ -474,6 +501,8 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     container_url = URIRef(args.container)
+    if args.proxy:
+        connect_through(args.container, args.proxy)
 
     try:
         from_date = parse_date_to_arxiv_format(args.from_date) if args.from_date else None

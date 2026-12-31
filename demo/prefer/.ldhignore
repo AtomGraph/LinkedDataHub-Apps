@@ -1,0 +1,4 @@
+admin/
+Makefile
+*.sh
+README.md

@@ -1,0 +1,18 @@
+@prefix dh:   <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+<> a dh:Item ;
+    dct:title "Ambr250 (sample)" ;
+    foaf:primaryTopic <#this> .
+
+# typed as a bioreactor too, the range of "uses bioreactor"
+<#this> a obo:PREFER_8000041, obo:PREFER_0000014 ;
+    rdfs:label "Ambr250 (sample)" ;
+    dct:description "The Sartorius Ambr250 the sample runs are set in. PREFER's definition gives its vessels 100–250 mL of working volume, but no property carries that, and it restricts the Ambr250 to bench scale." ;
+    obo:PREFER_8000008 <#scale> .
+
+<#scale> a obo:PREFER_0000186 ;
+    rdfs:label "bench bioreactor scale" .

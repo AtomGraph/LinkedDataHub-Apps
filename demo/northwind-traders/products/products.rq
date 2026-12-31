@@ -17,11 +17,12 @@ CONSTRUCT
             schema:provider ?supplier ;
             schema:category ?category ;
             schema:description ?quantityPerUnit ;
+            # what the warehouse knows of the product, under the dataspace's own terms
+            ?unitsInStockProperty ?unitsInStock ;
+            ?unitsOnOrderProperty ?unitsOnOrder ;
+            ?reorderLevelProperty ?reorderLevel ;
+            ?discontinuedProperty ?discontinued ;
             schema:offers ?offer .
-            # ?unitsInStock ;
-            # ?unitsOnOrder ;
-            # ?reorderLevel ;
-            # ?discontinued - schema:Discontinued
 
         # schema:Product has no price of its own - schema:price belongs to schema:Offer,
         # which a product reaches through schema:offers. This is the catalogue price;
@@ -57,5 +58,9 @@ WHERE
     BIND (STRDT(?unitsInStockString, xsd:integer) AS ?unitsInStock)
     BIND (STRDT(?unitsOnOrderString, xsd:integer) AS ?unitsOnOrder)
     BIND (STRDT(?reorderLevelString, xsd:integer) AS ?reorderLevel)
-    BIND (STRDT(?discontinuedString, xsd:integer) AS ?discontinued)
+    BIND (xsd:boolean(?discontinuedString) AS ?discontinued) # the column holds 0 or 1
+    BIND(uri(concat(str($base), "ns#unitsInStock")) AS ?unitsInStockProperty)
+    BIND(uri(concat(str($base), "ns#unitsOnOrder")) AS ?unitsOnOrderProperty)
+    BIND(uri(concat(str($base), "ns#reorderLevel")) AS ?reorderLevelProperty)
+    BIND(uri(concat(str($base), "ns#discontinued")) AS ?discontinuedProperty)
 }

@@ -1,0 +1,156 @@
+@prefix def:    <https://w3id.org/atomgraph/linkeddatahub/default#> .
+@prefix ldh:    <https://w3id.org/atomgraph/linkeddatahub#> .
+@prefix ac:     <https://w3id.org/atomgraph/client#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix sp:     <http://spinrdf.org/sp#> .
+@prefix spin:   <http://spinrdf.org/spin#> .
+
+<> a def:Root ;
+    dct:title "PREFER" ;
+    dct:description "Precision fermentation runs described with the PREFER ontology, and the competency question from its paper answered over them" ;
+    rdf:_1 <#intro> ;
+    rdf:_2 <#question> ;
+    rdf:_3 <#productivity-block> ;
+    rdf:_4 <#answer-block> ;
+    rdf:_5 <#gaps> ;
+    rdf:_6 <#select-children> .
+
+<#intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <div class="ldh-section">
+            <h2>Precision fermentation with PREFER</h2>
+            <p>This dataspace runs on the <a href="ontology/">PREFER ontology</a> (base release v2026-08-24) and
+               nothing else: the forms for entering an experiment, a run or a process variable are derived from
+               PREFER's own classes and properties, and the pages below query data described in its terms.</p>
+            <p>The data is six fermentation runs producing L-tyrosine in <i>E. coli</i>. Two are published:
+               the 5 L fed-batch and repeated-batch runs of
+               <a href="https://doi.org/10.1080/21655979.2020.1804177" target="_blank">Li et al., Bioengineered 2020</a>
+               (CC BY 4.0). Four are <b>sample runs in an Ambr250</b>, made up for this demo because no published
+               250 mL tyrosine runs were found; every page about them says so.</p>
+        </div>
+    </div>"""^^rdf:XMLLiteral .
+
+<#question> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <div class="ldh-section">
+            <h2>The competency question</h2>
+            <p>The PREFER paper (<a href="https://arxiv.org/abs/2602.16755" target="_blank">arXiv 2602.16755</a>)
+               gives this as a question PREFER should make a standard retrieval query:</p>
+            <blockquote>"Give me all rates for runs conducted in 250 mL and 5L bioreactors for tyrosine products."</blockquote>
+            <p>Here it is, as a live query over the runs.</p>
+        </div>
+    </div>"""^^rdf:XMLLiteral .
+
+<#productivity-block> a ldh:Object ;
+    dct:title "L-tyrosine productivity by run" ;
+    rdf:value <#productivity> .
+
+<#productivity> a ldh:ResultSetChart ;
+    dct:title "L-tyrosine productivity by run, g/(L·h)" ;
+    spin:query <#productivity-query> ;
+    ldh:chartType ac:BarChart ;
+    ldh:categoryVarName "run" ;
+    ldh:seriesVarName "productivity" .
+
+<#productivity-query> a sp:Select ;
+    dct:title "L-tyrosine productivity by run" ;
+    sp:text """PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX obo:  <http://purl.obolibrary.org/obo/>
+
+SELECT ?run ?productivity
+WHERE {
+    GRAPH ?runGraph {
+        ?runResource a obo:PREFER_0000004 ;
+            rdfs:label ?run ;
+            obo:PREFER_8000017 ?product .
+        ?product a obo:CHEBI_17895 .
+        # compound production rate variable, about the run, with its value specification
+        ?rate a obo:PREFER_0000113 ;
+            obo:IAO_0000136 ?runResource ;
+            obo:OBI_0001938/obo:OBI_0001937 ?productivity .
+    }
+}
+ORDER BY ?productivity""" .
+
+<#answer-block> a ldh:Object ;
+    dct:title "All rates for tyrosine runs, by bioreactor" ;
+    rdf:value <#answer> .
+
+<#answer> a ldh:ResultSetChart ;
+    dct:title "All rates for tyrosine runs, by bioreactor" ;
+    spin:query <#answer-query> ;
+    ldh:chartType ac:Table ;
+    ldh:categoryVarName "run" ;
+    ldh:seriesVarName "value" .
+
+<#answer-query> a sp:Select ;
+    dct:title "All rates for tyrosine runs, by bioreactor" ;
+    sp:text """PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX obo:  <http://purl.obolibrary.org/obo/>
+
+SELECT ?bioreactor ?run ?variable ?value ?unit
+WHERE {
+    GRAPH ?runGraph {
+        ?runResource a obo:PREFER_0000004 ;
+            rdfs:label ?run ;
+            obo:PREFER_8000006 ?bioreactorResource ;
+            obo:PREFER_8000017 ?product .
+        ?product a obo:CHEBI_17895 .
+        ?variableResource obo:IAO_0000136 ?runResource ;
+            a ?variableClass ;
+            obo:OBI_0001938 ?valueSpecification .
+        ?valueSpecification obo:OBI_0001937 ?value ;
+            a ?unitClass .
+    }
+    GRAPH ?bioreactorGraph {
+        ?bioreactorResource rdfs:label ?bioreactor .
+    }
+    # PREFER's rate metrics: respiratory, bioproduction and growth rates
+    GRAPH ?ontologyGraph {
+        ?variableClass rdfs:subClassOf* ?rateMetric ;
+            rdfs:label ?variable .
+        VALUES ?rateMetric { obo:PREFER_0000158 obo:PREFER_0000159 obo:PREFER_0000160 }
+    }
+    OPTIONAL {
+        GRAPH ?unitGraph {
+            ?unitClass rdfs:label ?unit .
+        }
+    }
+}
+ORDER BY ?bioreactor ?run ?variable""" .
+
+<#gaps> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <div class="ldh-section">
+            <h2>What the question needed that PREFER does not say</h2>
+            <p>Each of these came up while describing six runs in PREFER's terms. They are the part of the
+               competency question the ontology does not yet carry, not faults in the data.</p>
+            <ul>
+                <li><b>The bioreactor's size.</b> "250 mL" and "5 L" are vessel sizes, and PREFER has no property
+                    for a vessel's capacity. A run can state its culture volume (<i>initial culture volume measured
+                    process variable</i>), but that is the liquid in the vessel, not the vessel. The Ambr250's
+                    100–250 mL appears only in the text of its definition.</li>
+                <li><b>Bioreactor scale does not separate the two.</b> PREFER restricts the Ambr250 to <i>bench
+                    bioreactor scale</i>, the same scale as a 5 L stirred tank, so grouping by scale puts both sides
+                    of the question in one group. The table above groups by bioreactor instead.</li>
+                <li><b>Rates and yields have no property from the run.</b> <i>has measured process variable</i> takes
+                    measured variables only, and productivity, yield and titre are calculated ones. Here each
+                    calculated variable points at its run with IAO's <i>is about</i>.</li>
+                <li><b>The run form leaves out the bioreactor.</b> The forms are derived from properties whose domain
+                    is a named class. <i>uses bioreactor</i>, <i>has measured compound</i> and <i>cultures cell</i>
+                    have a union or a parent class as their domain, so a new run's form offers only <i>is fermentation
+                    run of</i> and <i>has measured process variable</i>.</li>
+                <li><b>No class for the published 5 L fermenter.</b> PREFER lists twelve bioreactor models; the
+                    Baoxing 5 L tank of Li et al. is not one of them, so it is a plain <i>bioreactor</i> here.</li>
+                <li><b>No repeated-batch operation mode.</b> PREFER has batch, fed-batch, chemostat and
+                    turbidostat; the repeated-batch run is recorded in its description only.</li>
+                <li><b>No property for the number.</b> PREFER's restrictions use OBI's <i>has value
+                    specification</i>, but the base release has no property for the value itself; this dataspace
+                    adds OBI's <i>has specified numeric value</i>.</li>
+            </ul>
+        </div>
+    </div>"""^^rdf:XMLLiteral .
+
+<#select-children> a ldh:Object ;
+    rdf:value ldh:ChildrenView .

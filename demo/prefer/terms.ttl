@@ -1,0 +1,46 @@
+@prefix dh:     <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix obo:    <http://purl.obolibrary.org/obo/> .
+@prefix uom:    <https://w3id.org/uom/> .
+
+# The classes from other ontologies the runs are typed with. PREFER's base release references them
+# without labels; the labels here are the source ontologies' own.
+
+<> a dh:Item ;
+    dct:title "Terms from other ontologies" ;
+    dct:description "ChEBI, NCBITaxon and UCUM unit classes the runs use, which PREFER's base release references without labels" .
+
+obo:CHEBI_17895 a owl:Class ;
+    rdfs:label "L-tyrosine" ;
+    rdfs:subClassOf obo:CHEBI_24431 ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+
+obo:CHEBI_24431 a owl:Class ;
+    rdfs:label "chemical entity" ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+
+obo:NCBITaxon_562 a owl:Class ;
+    rdfs:label "Escherichia coli" ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ncbitaxon.owl> .
+
+uom:g.L-1 a owl:Class ;
+    rdfs:label "g/L" ;
+    rdfs:subClassOf obo:PREFER_9000004 .
+
+uom:g.L-1.h-1 a owl:Class ;
+    rdfs:label "g/(L·h)" ;
+    rdfs:subClassOf obo:PREFER_9000004 .
+
+uom:g.g-1 a owl:Class ;
+    rdfs:label "g/g" ;
+    rdfs:subClassOf obo:PREFER_9000004 .
+
+uom:mL a owl:Class ;
+    rdfs:label "mL" ;
+    rdfs:subClassOf obo:PREFER_9000004 .
+
+uom:L a owl:Class ;
+    rdfs:label "L" ;
+    rdfs:subClassOf obo:PREFER_9000004 .
