@@ -25,8 +25,8 @@
     listing without a server-side endpoint.</p>
     <p>A view is defined in one of two ways. A standalone view is a resource like a <a href="../resources/#queries">query</a> or a <a href="../resources/#charts">chart</a>:
     it is stored in a document and placed on a page by an <a href="../blocks/#object-blocks">object block</a> whose value is its URI.
-    A property-attached view is declared in the dataspace's ontology with <code>ldh:view</code> or <code>ldh:inverseView</code>. It is stored
-    in no document and is rendered on every resource of the property's domain or range, as the
+    An attached view is declared in the dataspace's ontology with <code>ldh:appliesTo</code>, which names a class. It is stored
+    in no document and is rendered on every instance of that class, as the
     <a href="../../administration/ontologies/#views">ontologies reference</a> describes. Both kinds offer the same pagination,
     <a href="#faceted-search">faceted search</a> and <a href="#parallax">parallax navigation</a>.</p>
     <p>A view references its <a href="../resources/#queries">query</a> and optionally fixes a layout mode:</p>
@@ -77,7 +77,7 @@ WHERE {
     </div>
     <div>
         <h2 id="inline-creation">Inline creation</h2>
-        <p>A view <a href="../../administration/ontologies/#views">attached to a property</a> in the dataspace's ontology renders a <span class="ac-btn in-primary ap-solid sz-md">Create</span> button in its header, so a view can double as an entry point for the data it lists. The class to construct is inferred from the attaching property: its <code>rdfs:range</code> for a forward <code>ldh:view</code>, its <code>rdfs:domain</code> for an inverse <code>ldh:inverseView</code>. A domain or range written as an <code>owl:unionOf</code> list counts as each of the classes it names: the view shows on the resources of all of them, and the class to construct is always a named class, never the class expression itself.</p>
+        <p>A view <a href="../../administration/ontologies/#views">attached to a class</a> in the dataspace's ontology renders a <span class="ac-btn in-primary ap-solid sz-md">Create</span> button in its header, so a view can double as an entry point for the data it lists. What the button creates is read from the view's query. The first projected variable is what the view lists, and the query has to join it to <code>$about</code> with one constant property. The class to construct is the one the query states for that variable, as in <code>?order a schema:Order</code>. When the query states no class, the listed results have to share exactly one class, so an empty view has no button. A query that links the two through more than one property has no button either.</p>
         <p>The button opens one form that makes two resources: the new document on top, with its container, title and description, and the new instance below it. Saving it creates the document with the instance in it; a title left empty takes the instance's label, and a save the server refuses shows the form again with everything typed into it and the violations beside it.</p>
         <p>Where the new instance is stored is not declared anywhere. LinkedDataHub works it out from the view's own results: a second query, derived from the view's <code>SELECT</code> pattern with <code>LIMIT</code>, <code>OFFSET</code> and <code>ORDER BY</code> removed, asks which containers hold the documents that describe the existing solutions. A view is a projection and its rows are its solutions, so creating a row means making a new solution appear in that projection — and the existing solutions already say where their descriptions live.</p>
         <ul>
@@ -85,9 +85,9 @@ WHERE {
             <li><em>No container</em>, because the result set is empty, as on a concept scheme with no concepts yet — the container field is an empty lookup for the reader to fill.</li>
             <li><em>More than one container</em>, because the results span several — the field is empty as well. Nothing in the data says where a new row belongs, and deciding by majority would be placement nobody stated.</li>
         </ul>
-        <p>The question is put to the whole result set rather than to the page on screen, so the destination cannot depend on which page the reader happens to be looking at. A determined container is then checked for <code>acl:Write</code> access, which is why the button appears a moment after the rest of the view header; a forward view also writes the linking triple into the current document, so it needs write access there as well. The container can be changed in the form through its lookup, and a document with no container named is not sent.</p>
+        <p>The question is put to the whole result set rather than to the page on screen, so the destination cannot depend on which page the reader happens to be looking at. A determined container is then checked for <code>acl:Write</code> access, which is why the button appears a moment after the rest of the view header; a view whose query points from <code>$about</code> to the listed resource also writes the linking triple into the current document, so it needs write access there as well. The container can be changed in the form through its lookup, and a document with no container named is not sent.</p>
         <p>A view with <code>ldh:showWhenEmpty</code> set to <code>false</code> is hidden while its query returns no results — the
-            <a href="https://github.com/AtomGraph/LinkedDataHub-Apps/blob/master/demo/northwind-traders/admin/model/ns.ttl" target="_blank">demo's property-attached views</a>
+            <a href="https://github.com/AtomGraph/LinkedDataHub-Apps/blob/master/demo/northwind-traders/admin/model/ns.ttl" target="_blank">demo's attached views</a>
             use it so "Orders from this customer" only appears on customers that have orders.</p>
         <pre>&lt;#select-products-view&gt; a ldh:View ;
     spin:query &lt;#select-products-query&gt; ;

@@ -10,7 +10,7 @@ Each package consists of:
 
 ```
 packages/<package-path>/
-├── ns.ttl         # Ontology with property views (ldh:view/ldh:inverseView)
+├── ns.ttl         # Ontology with views attached to classes (ldh:appliesTo)
 └── <name>.xsl     # XSLT stylesheet with custom templates
 ```
 
@@ -25,7 +25,7 @@ Package metadata is Linked Data that resolves from the package URI (e.g., `https
 
 ```
 packages/editor/taxonomy/
-├── ns.ttl         # SKOS vocabulary with ldh:view attachments to properties
+├── ns.ttl         # SKOS vocabulary with views attached to its classes
 └── skos.xsl       # XSLT templates for SKOS concepts, schemes, collections
 ```
 
@@ -86,16 +86,15 @@ Imports the external vocabulary using `owl:imports`:
     owl:imports <http://www.w3.org/2004/02/skos/core> .
 ```
 
-**B. Property Views (ldh:view/ldh:inverseView)**
+**B. Class Views (ldh:appliesTo)**
 
-SPARQL-based views attached to properties from the imported vocabulary:
+SPARQL-based views attached to classes from the imported vocabulary:
 
 ```turtle
-skos:narrower ldh:view ns:NarrowerConcepts .
-
 ns:NarrowerConcepts a ldh:View ;
     dct:title "Narrower concepts" ;
-    spin:query ns:SelectNarrowerConcepts .
+    spin:query ns:SelectNarrowerConcepts ;
+    ldh:appliesTo skos:Concept .
 
 ns:SelectNarrowerConcepts a sp:Select ;
     sp:text """
@@ -105,7 +104,7 @@ ns:SelectNarrowerConcepts a sp:Select ;
     """ .
 ```
 
-Use `ldh:view` for forward relationships (resource has property) or `ldh:inverseView` for inverse relationships (other resources point to this resource via property).
+`ldh:appliesTo` sits on the view and names a class. The view shows on the page of every instance of that class and of its subclasses. A view can name several classes, and a class needs no declaration in the ontology. `$about` in the query is the resource whose page shows the view. A page's views are sorted by `dct:title`.
 
 ### 3. XSLT Stylesheet (named by `ac:stylesheet`)
 
@@ -223,7 +222,7 @@ vocabulary stays in the dataspace, and may not display or validate correctly wit
 ## Creating New Packages
 
 1. Create directory: `packages/<path>/`, naming it for what the package does
-2. Write `ns.ttl` with vocabulary and property views (using `ldh:view` or `ldh:inverseView`)
+2. Write `ns.ttl` with vocabulary and views attached to classes (using `ldh:appliesTo`)
 3. Write the stylesheet with XSLT templates (using system modes like `ac:*`, `ldh:*`, `xhtml:*`, etc.), naming the file for the vocabulary it covers; it is the only `.xsl` file in the folder
 4. Describe the package in `packages/<path>.ttl` as `<#this>`, the `foaf:primaryTopic` of the document, with an `lds:ontology`
    naming the ontology IRI `ns.ttl` declares; leave `ac:stylesheet` out, `install.sh` adds it
@@ -248,5 +247,5 @@ vocabulary stays in the dataspace, and may not display or validate correctly wit
 - Package ontologies use `owl:imports` (handled automatically by Jena)
 - Package ontologies are materialized as editable documents under the admin `ontologies/` container, and package stylesheets are copied under `/static/com/linkeddatahub/packages/`, both once at import
 - Package stylesheets are composed into the dataspace stylesheet with `xsl:import` at the `hooks.xsl` marker, per dataspace
-- Property views (`ldh:view`/`ldh:inverseView`) are separate from XSLT overrides
+- Class views (`ldh:appliesTo`) are separate from XSLT overrides
 - Both mechanisms work independently and complement each other

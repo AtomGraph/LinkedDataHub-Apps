@@ -184,7 +184,7 @@ The registry is itself a dataspace, published at https://packages.linkeddatahub.
 
 Each package consists of:
 - **A descriptor** - the `lds:Package` that is the `foaf:primaryTopic` of the package's document, naming its `lds:ontology` and `ac:stylesheet`
-- **`ns.ttl`** - Ontology with vocabulary imports (`owl:imports`), constructors, constraints and property views (`ldh:view` / `ldh:inverseView`)
+- **`ns.ttl`** - Ontology with vocabulary imports (`owl:imports`), constructors, constraints and views attached to classes (`ldh:appliesTo`)
 - **A stylesheet** - XSLT with custom rendering templates in the platform's open modes. The filename is whatever the package's `ac:stylesheet` names.
 
 ### Installation
@@ -206,7 +206,7 @@ From the next request onwards the server resolves it: the package ontology is ma
 
 - **Declarative only** - RDF + XSLT, no Java code
 - **Request-time composition** - resolved from the `ldh:import` declaration; the ontology and stylesheet are copied once at import, never into the webapp
-- **Property views** (`ldh:view` / `ldh:inverseView`) - SPARQL-based views attached to properties
+- **Class views** (`ldh:appliesTo`) - SPARQL-based views shown on every instance of the classes they name
 - **XSLT overrides** - Custom rendering in the open modes (`ldh:TreeNode`, `ac:PropertyEditor`, `ac:FormControl` and the others `hooks.xsl` declares), imported right after `hooks.xsl` so a package rule outranks the generic fallbacks and nothing else
 
 [Read the full packages documentation →](packages/README.md)

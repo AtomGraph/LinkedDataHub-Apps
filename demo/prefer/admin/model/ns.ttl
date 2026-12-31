@@ -38,12 +38,11 @@ obo:OBI_0001937 a owl:DatatypeProperty ;
 # views
 
 # on a fermentation run: its process variables, measured and calculated, with their values
-obo:PREFER_8000060 ldh:view :RunVariables .
-
 :RunVariables a ldh:View ;
     dct:title "Process variables" ;
     spin:query :SelectRunVariables ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo obo:PREFER_0000004 ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -62,12 +61,11 @@ WHERE
     rdfs:isDefinedBy : .
 
 # on a bioreactor: the runs that used it
-obo:PREFER_8000006 ldh:inverseView :RunsInBioreactor .
-
 :RunsInBioreactor a ldh:View ;
     dct:title "Runs in this bioreactor" ;
     spin:query :SelectRunsInBioreactor ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo obo:PREFER_0000014 ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -83,12 +81,11 @@ WHERE
     rdfs:isDefinedBy : .
 
 # on a fermentation experiment: its runs
-obo:PREFER_8000002 ldh:inverseView :RunsOfExperiment .
-
 :RunsOfExperiment a ldh:View ;
     dct:title "Runs in this experiment" ;
     spin:query :SelectRunsOfExperiment ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo obo:PREFER_9000003 ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
